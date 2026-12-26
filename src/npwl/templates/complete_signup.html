@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('auth.complete_signup.page_title') }}{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div class="auth">
+        <div class="auth-intro">
+            <p class="eyebrow">
+                <span class="eyebrow-accent">Account</span>
+                <span class="eyebrow-rule" aria-hidden="true"></span>
+                <span>Microsoft 登录</span>
+            </p>
+            <h1 class="auth-title">最后一步，<br>把账号补完。</h1>
+            <p class="auth-lede">
+                你正在使用 Microsoft 账号（<strong>{{ email }}</strong>）登录。
+                请设置一个本站用户名和密码，以后也可以用它们直接登录。
+            </p>
+
+            <div class="auth-facts">
+                <p class="auth-fact">
+                    <span class="auth-fact-num">01</span>
+                    <span class="auth-fact-text">用户名只在站内使用 <span>／3–20 位，字母数字下划线</span></span>
+                </p>
+                <p class="auth-fact">
+                    <span class="auth-fact-num">02</span>
+                    <span class="auth-fact-text">密码至少 8 位 <span>／只保存哈希，我们看不到明文</span></span>
+                </p>
+                <p class="auth-fact">
+                    <span class="auth-fact-num">03</span>
+                    <span class="auth-fact-text">已有账号？ <span>／用原账号登录后到首页绑定 Microsoft</span></span>
+                </p>
+            </div>
+        </div>
+
+        <div class="auth-panel">
+            <div class="sheet">
+                <div class="sheet-head">
+                    <h2 class="sheet-title">完善你的账号</h2>
+                    <p class="sheet-desc">填完就直接登录进首页，不用再登一次。</p>
+                </div>
+
+                {% if error %}
+                <div class="alert alert-error">{{ error }}</div>
+                {% endif %}
+
+                <form method="post" action="{{ url_for('complete_signup') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="field">
+                        <label class="label" for="username">用户名</label>
+                        <input class="input"
+                               id="username"
+                               name="username"
+                               type="text"
+                               value="{{ suggested_username or '' }}"
+                               autocomplete="username"
+                               autocapitalize="none"
+                               spellcheck="false"
+                               minlength="3"
+                               maxlength="20"
+                               pattern="[A-Za-z0-9_]{3,20}"
+                               required
+                               autofocus>
+                        <p class="help">3–20 位，只能用字母、数字、下划线；嫌默认的名字猎奇就改成你喜欢的</p>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" for="password">密码</label>
+                        <input class="input"
+                               id="password"
+                               name="password"
+                               type="password"
+                               autocomplete="new-password"
+                               minlength="8"
+                               required>
+                        <p class="help">至少 8 位</p>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" for="confirm_password">确认密码</label>
+                        <input class="input"
+                               id="confirm_password"
+                               name="confirm_password"
+                               type="password"
+                               autocomplete="new-password"
+                               minlength="8"
+                               required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">创建账号并登录</button>
+                </form>
+
+                <div class="links">
+                    <a href="{{ url_for('login') }}">我已有账号，先去登录</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

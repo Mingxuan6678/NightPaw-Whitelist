@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f9f7f2">
+    <title>{% block title %}首次安装{% endblock %} · NPWL</title>
+    <link rel="preload" href="{{ url_for('static', filename='fonts/HarmonyOS_Sans_SC_Regular.woff2') }}"
+          as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ url_for('static', filename='fonts/HarmonyOS_Sans_SC_Black.woff2') }}"
+          as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ url_for('oobe.static', filename='oobe.css') }}?v=20261226">
+</head>
+<body class="page-{{ stage.number or 'license' }}">
+<a class="skip-link" href="#setup-panel">跳到安装表单</a>
+
+<div class="shell">
+    <aside class="story" aria-label="安装向导">
+        <a class="brand" href="{{ url_for('oobe.start') }}" aria-label="NPWL 首次安装向导">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 36 36" focusable="false">
+                    <path d="M18 2.8c1.6 5.4 3.7 8.5 7.7 9.8 4.1 1.3 6.1.1 7.2-1.4-1.6 4.8-4.3 7.6-8.1 8.8 3.9 1.3 6.3 3.8 7.5 7.8-4.6-1.1-8.4-.6-11.4 1.1L18 33l-2.9-4.1c-3-1.7-6.8-2.2-11.4-1.1 1.2-4 3.6-6.5 7.5-7.8-3.8-1.2-6.5-4-8.1-8.8 1.1 1.5 3.1 2.7 7.2 1.4C14.3 11.3 16.4 8.2 18 2.8Z"/>
+                    <path class="vein" d="M18 13.2V30.1M18 20.3c-2.8-.1-5.1-1-7-2.8M18 20.3c2.8-.1 5.1-1 7-2.8"/>
+                </svg>
+            </span>
+            <span class="brand-copy">
+                <strong>NPWL</strong>
+                <span>NightPawWhitelist</span>
+            </span>
+        </a>
+
+        <div class="story-main">
+            {% if stage.number and stage.number != '00' %}
+            <p class="story-index"><span>{{ stage.number }}</span> / {{ '%02d'|format(oobe_stages|length) }} <span class="story-index-label">{{ stage.label }}</span></p>
+            {% endif %}
+            <div class="title-frame">
+                <div class="display-title">
+                    {% for line in stage.lines %}<span>{{ line }}</span>{% endfor %}
+                </div>
+            </div>
+            {% if stage.caption and stage.number != '00' %}<p class="story-caption">{{ stage.caption }}</p>{% endif %}
+        </div>
+
+        <footer class="story-foot">
+            {% if oobe_stages and stage.number not in ('00', '') %}
+            <nav class="stage-rail" aria-label="安装步骤">
+                {% for item in oobe_stages %}
+                {% set n = loop.index %}
+                {% if n <= state.reach %}
+                <a href="{{ url_for('oobe.step', n=n) }}"
+                   class="stage-link{% if n == stage.number|int %} is-current{% endif %}"
+                   {% if n == stage.number|int %}aria-current="step"{% endif %}>
+                    <span>{{ item.number }}</span>{{ item.nav }}
+                </a>
+                {% else %}
+                <span class="stage-link is-locked"><span>{{ item.number }}</span>{{ item.nav }}</span>
+                {% endif %}
+                {% endfor %}
+            </nav>
+            {% else %}
+            <span class="edition">FIRST-RUN SETUP · OOBE</span>
+            {% endif %}
+            <a class="license-link" href="{{ url_for('oobe.license') }}">开源许可</a>
+        </footer>
+    </aside>
+
+    <main class="panel" id="setup-panel">
+        <div class="panel-inner {% block panel_class %}{% endblock %}">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

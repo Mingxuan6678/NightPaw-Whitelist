@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('auth.register.page_title') }}{% endblock %}
+
+{% block head %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div class="auth">
+        <div class="auth-intro">
+            <p class="eyebrow">
+                <span class="eyebrow-accent">Sign up</span>
+                <span class="eyebrow-rule" aria-hidden="true"></span>
+                <span>WELCOME</span>
+            </p>
+            <h1 class="auth-title">{{ t('auth.register.hero') }}</h1>
+            <p class="auth-lede">
+                {{ t('auth.register.lede') }}
+            </p>
+        </div>
+
+        <div class="auth-panel">
+            <div class="sheet">
+                <div class="sheet-head">
+                    <h2 class="sheet-title">创建账号</h2>
+                    <p class="sheet-desc">请注意，Outlook 可能会拒收我们发送的验证码邮件。
+                    如果你遇到了此问题，请尝试更换邮箱。</p>
+                </div>
+
+                {% if error %}
+                <div class="alert alert-error">{{ error }}</div>
+                {% endif %}
+
+                <form method="post" action="{{ url_for('register') }}" id="registerForm">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    {# 这行提示由 app.js 在发送验证码 / 报错时写入，必须在 form 内部 #}
+                    <div class="alert alert-success" data-message hidden></div>
+
+                    <div class="field">
+                        <label class="label" for="username">用户名</label>
+                        <input class="input"
+                               id="username"
+                               name="username"
+                               type="text"
+                               value="{{ form_username or '' }}"
+                               autocomplete="username"
+                               autocapitalize="none"
+                               spellcheck="false"
+                               minlength="3"
+                               maxlength="20"
+                               pattern="[A-Za-z0-9_]{3,20}"
+                               required
+                               autofocus>
+                        <p class="help">3–20 位，只能用字母、数字、下划线</p>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" for="email">邮箱</label>
+                        <div class="input-row">
+                            <input class="input"
+                                   id="email"
+                                   name="email"
+                                   type="email"
+                                   value="{{ form_email or '' }}"
+                                   autocomplete="email"
+                                   spellcheck="false"
+                                   required>
+                            <button type="button"
+                                    class="btn"
+                                    id="sendCodeBtn"
+                                    data-send-code="{{ url_for('send_verification') }}"
+                                    data-email-input="email">发送验证码</button>
+                        </div>
+                        <p class="counter" data-counter hidden></p>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" for="verification_code">邮箱验证码</label>
+                        <input class="input"
+                               id="verification_code"
+                               name="verification_code"
+                               type="text"
+                               inputmode="numeric"
+                               autocomplete="one-time-code"
+                               pattern="[0-9]{6}"
+                               maxlength="6"
+                               required>
+                        <p class="help">6 位数字，10 分钟内有效</p>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" for="password">密码</label>
+                        <input class="input"
+                               id="password"
+                               name="password"
+                               type="password"
+                               autocomplete="new-password"
+                               minlength="8"
+                               required>
+                        <p class="help">至少 8 位</p>
+                    </div>
+
+                    {# 条款说明：放在密码框和 Turnstile 组件之间；一句一行，别挤成一坨 #}
+                    <div class="legal-note">
+                        <p>{{ t('auth.register.agree_prefix') }}<a href="{{ url_for('rules') }}">{{ t('legal.rules_link') }}</a>。</p>
+                        <p>游玩 Minecraft，则代表您已同意<a href="https://www.minecraft.net/zh-hans/eula" target="_blank" rel="noopener noreferrer">《Minecraft 最终用户许可协议》（Minecraft EULA）</a>。</p>
+                        <p>登录 Minecraft 时，您需要同意<a href="https://www.microsoft.com/zh-cn/servicesagreement/" target="_blank" rel="noopener noreferrer">《Microsoft 服务协议》</a>或您外置登录服务提供商的条款。</p>
+                        <p>本站使用了 Cloudflare Turnstile 来保护站点安全，详阅<a href="https://www.cloudflare.com/zh-cn/website-terms/" target="_blank" rel="noopener noreferrer">《Cloudflare 用户协议》</a>。</p>
+                    </div>
+
+                    <div class="turnstile-slot">
+                        <div class="cf-turnstile"
+                             data-sitekey="{{ site_key }}"
+                             data-action="signup"
+                             data-callback="turnstileCallback"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">注册</button>
+                </form>
+
+                {% if ms_login_enabled %}
+                <div class="auth-divider"><span>或</span></div>
+                <a class="btn btn-block btn-ms" href="{{ url_for('ms_login') }}">
+                    <svg width="16" height="16" viewBox="0 0 21 21" aria-hidden="true" focusable="false">
+                        <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
+                        <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
+                        <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
+                        <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
+                    </svg>
+                    使用 Microsoft Account 继续
+                </a>
+                {% endif %}
+
+                <div class="links">
+                    <a href="{{ url_for('login') }}">已有账号？去登录</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

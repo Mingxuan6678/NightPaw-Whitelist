@@ -1,0 +1,80 @@
+{% extends "oobe/base.html" %}
+{% block title %}确认并写入{% endblock %}
+{% block content %}
+<header class="panel-head">
+    <p class="eyebrow">确认 · REVIEW</p>
+    <h1 class="panel-title">确认并写入</h1>
+    <p class="panel-lead">写入项目根目录的 <code>.env</code> 和 <code>frontend.json</code>；重启服务后生效。</p>
+</header>
+
+{% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+
+<dl class="review-list">
+    <div>
+        <dt>站点与品牌</dt>
+        <dd>{{ data.site_name }}{% if data.site_name_en %} <span class="muted">· {{ data.site_name_en }}</span>{% endif %}<br>
+            <span class="muted">{{ data.site_url }} · {{ data.site_logo or '默认叶子 Logo' }} · {{ data.site_language }}</span></dd>
+    </div>
+    <div>
+        <dt>管理员</dt>
+        <dd>{{ data.admin_username }} <span class="muted">· {{ data.admin_email or '未填邮箱' }}</span></dd>
+    </div>
+    <div>
+        <dt>发件邮箱</dt>
+        <dd>{% if data.smtp_enabled %}{{ data.smtp_server }}:{{ data.smtp_port }} <span class="muted">· {{ data.from_email }}</span>{% else %}<span class="tag tag-warn">暂未配置</span>{% endif %}</dd>
+    </div>
+    <div>
+        <dt>Turnstile</dt>
+        <dd>{% if data.turnstile_disabled %}<span class="tag tag-warn">本机试用 · 已关闭</span>{% else %}{% set host_list = (data.turnstile_hostnames or '').split(',') %}已配置{% if host_list and host_list[0] %}<span class="muted"> · {{ host_list[0] }}{% if host_list|length > 1 %} +{{ host_list|length - 1 }}{% endif %}</span>{% endif %}{% endif %}</dd>
+    </div>
+    <div>
+        <dt>Microsoft 登录</dt>
+        <dd>{% if data.ms_enabled %}已配置 <span class="muted">· {{ data.ms_tenant }}</span>{% else %}<span class="muted">未启用</span>{% endif %}</dd>
+    </div>
+    <div>
+        <dt>自动生成</dt>
+        <dd>会话密钥 <span class="muted">·</span> 插件 API Key <span class="muted">·</span> 后台启用</dd>
+    </div>
+</dl>
+
+{% if not data.smtp_enabled or data.turnstile_disabled %}
+<div class="notice">
+    <strong>{% if data.turnstile_disabled %}这份配置只适合本机试用。{% else %}发件邮箱还没配。{% endif %}</strong>
+    {% if not data.smtp_enabled %}未配 SMTP：新玩家暂时收不到验证码，可稍后在 .env 补齐。{% endif %}
+    {% if data.turnstile_disabled %}Turnstile 被显式关闭（<code>TURNSTILE_DISABLED=True</code>），不能直接上线。{% endif %}
+</div>
+{% endif %}
+
+<form method="post" class="form">
+    <details class="optional"{% if form.trust_proxy_hops or form.secure_cookie or error %} open{% endif %}>
+        <summary>
+            <span><strong>反向代理与 Cookie</strong><small>本机直连保持默认即可</small></span>
+        </summary>
+        <div class="details-body">
+            <div class="field">
+                <label for="trust_proxy_hops">反向代理层数 <span class="optional">TRUST_PROXY_HOPS</span></label>
+                <input id="trust_proxy_hops" name="trust_proxy_hops" type="text" inputmode="numeric"
+                       value="{{ form.trust_proxy_hops }}" placeholder="留空 = 直连，不填" maxlength="2">
+                <p class="hint">一层 Nginx 填 <code>1</code>；反代需要同时传对 <code>Host</code>、<code>X-Forwarded-Host</code> 和 <code>X-Forwarded-Proto</code>。</p>
+            </div>
+            <label class="check-card">
+                <input type="checkbox" name="secure_cookie" value="1" {% if form.secure_cookie %}checked{% endif %}>
+                <span>
+                    <strong>全站 HTTPS，开启 Secure Cookie</strong>
+                    <small>只在确认 80 已经 301 到 443 之后勾选。程序不会根据请求自动打开它。</small>
+                </span>
+            </label>
+        </div>
+    </details>
+
+    <p class="fine-print">
+        继续即表示你已了解 <a href="{{ url_for('oobe.license') }}">开源许可与第三方组件说明</a>。
+        <code>.env</code> 写入后不会覆盖已有文件；<code>frontend.json</code> 只更新其 server 区。
+    </p>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">写入 .env <span aria-hidden="true">→</span></button>
+        <a href="{{ url_for('oobe.step', n=4) }}" class="btn btn-quiet">返回修改</a>
+    </div>
+</form>
+{% endblock %}

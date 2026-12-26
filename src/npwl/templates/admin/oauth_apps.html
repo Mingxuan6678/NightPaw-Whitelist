@@ -1,0 +1,232 @@
+{% extends 'admin/master.html' %}
+
+{#
+    第三方应用接入（OAuth 客户端管理）
+
+    为什么要有这一页：client_secret 库里只存哈希，明文只有「创建 / 换新密钥」
+    那一瞬间能拿到一次。所以这里不是普通表单列表，而是一套
+    「提交 → 一次性回显密钥 → 自动从 session 里删掉」的流程。
+#}
+
+{% block body %}
+<div class="wh-oauth">
+    <div class="wh-dash-head">
+        <h1 class="wh-dash-title">第三方应用接入</h1>
+        <p class="wh-dash-sub">
+            在这里登记和管理 OAuth 应用，不用再进终端敲 tools/manage_oauth_client.py。
+            第三方应用只能由管理员登记，否则谁都能伪装成你的登录页。
+        </p>
+    </div>
+
+    {# ---------- 刚创建 / 刚换密钥：一次性回显 ---------- #}
+    {% if secret %}
+    <section class="wh-secret">
+        <h2 class="wh-secret-title">
+            {% if secret.rotated %}密钥已重新生成{% else %}应用已创建{% endif %} · {{ secret.name }}
+        </h2>
+
+        {% if secret.secret %}
+        <p class="wh-secret-note">
+            下面这串 <strong>client_secret 只显示这一次</strong>（库里只存哈希，之后谁也看不到）。
+            现在就复制到对方应用的配置里。丢了只能回来点「换新密钥」，旧密钥会立刻失效。
+        </p>
+        <div class="wh-secret-row">
+            <code class="wh-secret-value" id="new-client-secret">{{ secret.secret }}</code>
+            <button type="button" class="btn btn-sm btn-primary" data-copy="#new-client-secret">复制密钥</button>
+        </div>
+        {% else %}
+        <p class="wh-secret-note">
+            这是<strong>公开客户端</strong>：没有 client_secret，对方必须用 PKCE（S256）。
+            把下面的 client_id 给它就行。
+        </p>
+        {% endif %}
+
+        <dl class="wh-kv">
+            <dt>client_id</dt>
+            <dd><code>{{ secret.client_id }}</code></dd>
+            <dt>回调地址</dt>
+            <dd>
+                {% for uri in secret.redirect_uris %}<code>{{ uri }}</code>{% if not loop.last %}<br>{% endif %}{% endfor %}
+            </dd>
+            <dt>允许的权限</dt>
+            <dd>
+                {% for key, label in secret.scopes %}<span class="wh-scope-tag"><code>{{ key }}</code> {{ label }}</span>{% endfor %}
+            </dd>
+        </dl>
+        <p class="wh-field-help">把页面最下面「接入信息」里的几个地址一并发给对方应用。</p>
+    </section>
+    {% endif %}
+
+    {% if notice %}
+    <div class="wh-alert {{ 'is-ok' if notice.ok else 'is-bad' }}">{{ notice.text }}</div>
+    {% endif %}
+
+    {% if error %}
+    <div class="wh-alert is-bad">{{ error }}</div>
+    {% endif %}
+
+    <div class="wh-panels">
+        {# ---------- 新建 ---------- #}
+        <section class="wh-panel">
+            <div class="wh-panel-head">
+                <h2 class="wh-panel-title">新建应用</h2>
+            </div>
+
+            <form method="post" action="{{ url_for('.create') }}" class="wh-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="wh-field">
+                    <label class="wh-field-label" for="app-name">应用名</label>
+                    <input class="form-control" id="app-name" type="text" name="name"
+                           value="{{ form.name }}" maxlength="80" required
+                   placeholder="{{ t('admin.oauth_name_placeholder') }}">
+                </div>
+
+                <div class="wh-field">
+                    <label class="wh-field-label" for="app-redirects">回调地址</label>
+                    <textarea class="form-control" id="app-redirects" name="redirect_uris"
+                              rows="3" required
+                              placeholder="https://bbs.example.com/oauth/callback">{{ form.redirect_uris }}</textarea>
+                    <p class="wh-field-help">
+                        一行一个。必须和对方实际使用的<strong>一字不差</strong>（包括末尾的 <code>/</code>），
+                        否则授权时会报 redirect_uri 不匹配。本地调试可以写 <code>http://localhost:8080/callback</code>。
+                    </p>
+                </div>
+
+                <fieldset class="wh-field wh-fieldset">
+                    <legend class="wh-field-label">允许申请的权限</legend>
+                    {% for key, label in scopes.items() %}
+                    <label class="wh-scope">
+                        <input type="checkbox" name="scopes" value="{{ key }}"
+                               {% if key in form.scopes %}checked{% endif %}>
+                        <span><code>{{ key }}</code> {{ label }}</span>
+                    </label>
+                    {% endfor %}
+                </fieldset>
+
+                <label class="wh-check">
+                    <input type="checkbox" name="public_client" value="1"
+                           {% if form.public_client %}checked{% endif %}>
+                    <span>公开客户端（纯前端 / 桌面程序，藏不住密钥；必须用 PKCE，不发 client_secret）</span>
+                </label>
+
+                <div class="wh-form-actions">
+                    <button type="submit" class="btn btn-primary">创建应用</button>
+                </div>
+            </form>
+        </section>
+
+        {# ---------- 接入信息 ---------- #}
+        <section class="wh-panel">
+            <div class="wh-panel-head">
+                <h2 class="wh-panel-title">接入信息</h2>
+            </div>
+            <dl class="wh-kv">
+                <dt>授权地址</dt>
+                <dd><code>{{ issuer }}/oauth/authorize</code></dd>
+                <dt>令牌地址</dt>
+                <dd><code>{{ issuer }}/oauth/token</code></dd>
+                <dt>资料地址</dt>
+                <dd><code>{{ issuer }}/oauth/userinfo</code></dd>
+                <dt>撤销地址</dt>
+                <dd><code>{{ issuer }}/oauth/revoke</code></dd>
+                <dt>自动发现</dt>
+                <dd><code>{{ issuer }}/.well-known/oauth-authorization-server</code></dd>
+            </dl>
+            <p class="wh-field-help">
+                上面这些直接抄给对方应用。完整接入说明见项目里的 <code>docs/oauth.md</code>。
+            </p>
+        </section>
+    </div>
+
+    {# ---------- 已登记的应用 ---------- #}
+    <section class="wh-panel wh-apps">
+        <div class="wh-panel-head">
+            <h2 class="wh-panel-title">已登记的应用</h2>
+            <span class="wh-muted">{{ apps|length }} 个</span>
+        </div>
+
+        {% if not apps %}
+        <p class="wh-empty">还没有登记任何第三方应用。用上边的表单建一个。</p>
+        {% endif %}
+
+        {% for app in apps %}
+        <article class="wh-app{% if app.revoked %} is-revoked{% endif %}">
+            <header class="wh-app-head">
+                <h3 class="wh-app-name">{{ app.name }}</h3>
+                {% if app.revoked %}
+                <span class="wh-badge wh-badge-ban">已停用</span>
+                {% else %}
+                <span class="wh-badge wh-badge-ok">正常</span>
+                {% endif %}
+                <span class="wh-badge">{{ '保密客户端' if app.confidential else '公开客户端 PKCE' }}</span>
+            </header>
+
+            <dl class="wh-kv">
+                <dt>client_id</dt>
+                <dd><code>{{ app.client_id }}</code></dd>
+                <dt>回调地址</dt>
+                <dd>
+                    {% for uri in app.redirect_uris %}<code>{{ uri }}</code>{% if not loop.last %}<br>{% endif %}{% endfor %}
+                </dd>
+                <dt>权限</dt>
+                <dd>
+                    {% for key, label in app.scopes %}<span class="wh-scope-tag"><code>{{ key }}</code> {{ label }}</span>{% endfor %}
+                </dd>
+                <dt>创建时间</dt>
+                <dd class="wh-muted">{{ app.created_at }}</dd>
+                <dt>有效令牌</dt>
+                <dd class="wh-muted">{{ app.active_tokens }} 条</dd>
+            </dl>
+
+            <div class="wh-app-actions">
+                {% if app.confidential and not app.revoked %}
+                <form method="post" action="{{ url_for('.rotate', app_id=app.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm"
+                            data-confirm="给「{{ app.name }}」换一把新密钥？旧密钥会立刻失效，对方得马上改配置。">换新密钥</button>
+                </form>
+                {% endif %}
+
+                {% if app.revoked %}
+                <form method="post" action="{{ url_for('.restore', app_id=app.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-success">重新启用</button>
+                </form>
+                {% else %}
+                <form method="post" action="{{ url_for('.revoke', app_id=app.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-warning"
+                            data-confirm="停用「{{ app.name }}」？它已经发出去的令牌会全部作废，玩家要重新授权才能再登录。">停用</button>
+                </form>
+                {% endif %}
+
+                <form method="post" action="{{ url_for('.delete', app_id=app.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                            data-confirm="彻底删除「{{ app.name }}」？记录和它所有令牌都会删掉，不能恢复。">删除</button>
+                </form>
+
+                <details class="wh-app-redirect">
+                    <summary>改回调地址</summary>
+                    <form method="post" action="{{ url_for('.set_redirects', app_id=app.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <textarea class="form-control" name="redirect_uris" rows="3"
+                                  aria-label="回调地址">{{ app.redirect_uris_text }}</textarea>
+                        <div class="wh-form-actions">
+                            <button type="submit" class="btn btn-sm btn-primary">保存回调地址</button>
+                        </div>
+                    </form>
+                </details>
+            </div>
+        </article>
+        {% endfor %}
+    </section>
+
+    <p class="wh-dash-foot">
+        client_secret 库里只存哈希，看不出明文；要换只能「换新密钥」。
+        删除是直接从数据库删掉的，没有回收站 —— 想临时停一下就点「停用」。
+        玩家那边能看到的授权记录在首页「授权管理」里，他们可以自己取消。
+    </p>
+</div>
+{% endblock %}

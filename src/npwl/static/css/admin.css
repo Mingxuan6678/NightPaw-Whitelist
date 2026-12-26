@@ -1,0 +1,915 @@
+/* ============================================================
+   落叶飘零 · 管理后台样式（覆盖 Flask-Admin 的 Bootstrap4 默认皮肤）
+
+   加载顺序：Bootstrap4 → Flask-Admin 自带 admin.css → 这个文件，
+   所以这里可以放心覆盖。原则和主站一致：
+   - 不引外部字体/图片
+   - 只改颜色、圆角、间距，不动布局结构（免得跟 Flask-Admin 打架）
+   - 动效只动 transform / opacity，系统开了"减少动效"就全关
+   ============================================================ */
+
+:root {
+    --bg: #f5f2eb;
+    --surface: #faf8f3;
+    --border: rgba(18, 17, 15, 0.14);
+    --border-strong: rgba(18, 17, 15, 0.24);
+
+    --text: #12110f;
+    --muted: #6b665c;
+
+    --accent: #ad4c2d;
+    --accent-hover: #9f4328;
+    --accent-weak: rgba(173, 76, 45, 0.08);
+
+    --danger: #a3341f;
+    --success: #3f5b4a;
+    --warn: #85601f;
+
+    --radius: 4px;
+    --radius-sm: 3px;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "HarmonyOS Sans SC", system-ui, -apple-system, "Segoe UI", "Microsoft YaHei",
+                 "PingFang SC", "Hiragino Sans GB", sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1180px;
+}
+
+/* ---------------- 顶部导航 ---------------- */
+.navbar {
+    padding: 10px 16px;
+    background: #12110f;
+    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.18);
+}
+
+.navbar-brand.wh-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    margin-right: 24px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: .2px;
+}
+
+.wh-brand-emoji {
+    font-size: 18px;
+    line-height: 1;
+}
+
+.wh-brand-logo-img {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    object-fit: contain;
+}
+
+.navbar-dark .navbar-nav .nav-link {
+    color: rgba(255, 255, 255, 0.78);
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    transition: background-color .16s ease, color .16s ease;
+}
+
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .nav-link:focus {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* 当前选中的菜单：底部一条暖色短横线。
+   Flask-Admin 把 active 加在 <li> 上（不是 .nav-item），两种都照顾到 */
+.navbar-dark .navbar-nav .nav-item.active > .nav-link,
+.navbar-dark .navbar-nav li.active > .nav-link,
+.navbar-dark .navbar-nav .nav-link.active {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 -2px 0 #ad4c2d;
+}
+
+.navbar-toggler {
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* ---------------- 卡片式内容区 ---------------- */
+.nav-tabs {
+    border-bottom-color: var(--border);
+    margin-bottom: 14px;
+}
+
+.nav-tabs .nav-link {
+    color: var(--muted);
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 8px 12px;
+    border-radius: 0;
+}
+
+.nav-tabs .nav-link:hover {
+    color: var(--text);
+    background: rgba(18, 17, 15, 0.05);
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--accent);
+    background: transparent;
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+}
+
+/* ---------------- 表格 ---------------- */
+.table-responsive {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.05);
+    padding: 4px 12px;
+}
+
+.table.model-list {
+    margin: 4px 0;
+    font-size: 13.5px;
+}
+
+.table.model-list thead th {
+    border-top: none;
+    border-bottom: 1px solid var(--border-strong);
+    background: rgba(255, 255, 255, 0.4);
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 12.5px;
+    letter-spacing: .2px;
+    white-space: nowrap;
+}
+
+/* 可排序表头：默认蓝色链接跟暖色主题不搭，改成灰字、悬停才变棕 */
+.table.model-list thead th a {
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.table.model-list thead th a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.table.model-list td,
+.table.model-list th {
+    border-color: var(--border);
+    vertical-align: middle;
+    padding: 9px 10px;
+}
+
+.table.model-list tbody tr:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+/* 行尾的 操作/编辑/删除 图标列 */
+.table.model-list td.list-buttons-column {
+    white-space: nowrap;
+    width: 1%;
+}
+
+.table.model-list td.list-buttons-column .icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin-right: 2px;
+    color: var(--muted);
+    border-radius: var(--radius-sm);
+    transition: background-color .16s ease, color .16s ease;
+}
+
+.table.model-list td.list-buttons-column .icon:hover {
+    color: var(--accent);
+    background: var(--accent-weak);
+}
+
+/* 自己覆盖过的删除按钮（data-confirm，见 admin.js） */
+.wh-row-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    color: var(--muted);
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color .16s ease, color .16s ease;
+}
+
+.wh-row-delete:hover {
+    color: var(--danger);
+    background: rgba(163, 52, 31, 0.07);
+}
+
+/* 用户列表里的「封禁 / 解封」按钮 + 封禁状态徽章 */
+.wh-inline-action {
+    display: inline-block;
+    margin: 0;
+}
+
+.wh-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    font-size: 12px;
+    border-radius: 999px;
+}
+
+.wh-badge-ban {
+    color: var(--danger);
+    background: rgba(163, 52, 31, 0.07);
+}
+
+.wh-badge-ok {
+    color: var(--success);
+    background: rgba(63, 91, 74, 0.07);
+}
+
+/* 封禁按钮用 danger 的描边色，别让「封禁」看着像普通按钮 */
+.btn-outline-danger {
+    color: var(--danger);
+    border-color: rgba(163, 52, 31, 0.26);
+}
+
+.btn-outline-danger:hover {
+    color: #fff;
+    background: var(--danger);
+    border-color: var(--danger);
+}
+
+/* ---------------- 按钮 ---------------- */
+.btn {
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    transition: background-color .16s ease, border-color .16s ease,
+                box-shadow .16s ease, transform .12s ease;
+}
+
+.btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    box-shadow: 0 6px 14px -8px rgba(138, 90, 43, 0.8);
+}
+
+.btn-secondary {
+    background: rgba(18, 17, 15, 0.05);
+    border-color: var(--border-strong);
+    color: var(--text);
+}
+
+.btn-secondary:hover {
+    background: rgba(18, 17, 15, 0.08);
+    border-color: var(--border-strong);
+    color: var(--text);
+}
+
+.btn-danger {
+    background: var(--danger);
+    border-color: var(--danger);
+}
+
+.btn-outline-secondary {
+    color: var(--muted);
+    border-color: var(--border-strong);
+}
+
+.btn-outline-secondary:hover {
+    color: var(--text);
+    background: rgba(18, 17, 15, 0.05);
+    border-color: var(--border-strong);
+}
+
+/* ---------------- 表单 ---------------- */
+.form-control {
+    border-color: var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    transition: border-color .16s ease, box-shadow .16s ease;
+}
+
+.form-control:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(138, 90, 43, 0.12);
+}
+
+label,
+.form-group > label {
+    font-weight: 600;
+    font-size: 13.5px;
+    margin-bottom: 6px;
+}
+
+.help-block {
+    color: var(--muted);
+    font-size: 12.5px;
+}
+
+/* 搜索框那一排 */
+.navbar-nav .form-inline .form-control {
+    min-width: 180px;
+}
+
+/* 筛选面板 */
+#filter-groups-data + div,
+.well,
+.card-body {
+    border-radius: var(--radius);
+}
+
+/* ---------------- 分页 ---------------- */
+.page-link {
+    color: var(--accent);
+    border-color: var(--border);
+    border-radius: var(--radius-sm) !important;
+    margin: 0 2px;
+}
+
+.page-link:hover {
+    color: var(--accent-hover);
+    background: var(--accent-weak);
+    border-color: var(--border-strong);
+}
+
+.page-item.active .page-link {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.page-item.disabled .page-link {
+    color: #8b857a;
+    background: rgba(18, 17, 15, 0.05);
+}
+
+/* 每页条数下拉 */
+.dropdown-menu {
+    border-color: var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 24px -14px rgba(17, 24, 39, 0.35);
+    font-size: 13.5px;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background: var(--accent-weak);
+    color: var(--accent-hover);
+}
+
+/* ---------------- 提示 / 消息 ---------------- */
+.alert {
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+}
+
+.alert-success {
+    color: var(--success);
+    background: rgba(63, 91, 74, 0.07);
+    border-color: rgba(63, 91, 74, 0.28);
+}
+
+.alert-danger {
+    color: var(--danger);
+    background: rgba(163, 52, 31, 0.07);
+    border-color: rgba(163, 52, 31, 0.26);
+}
+
+.alert-info {
+    color: var(--warn);
+    background: rgba(133, 96, 31, 0.09);
+    border-color: rgba(133, 96, 31, 0.3);
+}
+
+/* 表单底部的"取消"：Flask-Admin 用的是 btn-danger（红色），看着像要删库，
+   改成中性灰。真正的删除按钮是 <button>，不受这条影响 */
+.submit-row a.btn-danger {
+    color: var(--muted);
+    background: rgba(18, 17, 15, 0.05);
+    border-color: var(--border-strong);
+}
+
+.submit-row a.btn-danger:hover {
+    color: var(--text);
+    background: rgba(18, 17, 15, 0.08);
+    border-color: var(--border-strong);
+}
+
+/* 复选框 / 单选框用主色，别让浏览器默认蓝乱入 */
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--accent);
+}
+
+/* 详情页的 dl 排版 */
+.details dl,
+dl.details {
+    margin-bottom: 0;
+}
+
+dt {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+/* ============================================================
+   仪表盘（只用在 /admin/ 首页）
+   ============================================================ */
+.wh-dash {
+    padding: 4px 2px 20px;
+}
+
+.wh-dash-head {
+    margin-bottom: 16px;
+}
+
+.wh-dash-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: .2px;
+}
+
+.wh-dash-sub {
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+}
+
+.wh-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.wh-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.05);
+    text-decoration: none;
+    color: var(--text);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.wh-stat:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    border-left-color: var(--accent);
+    box-shadow: 0 10px 22px -14px rgba(17, 24, 39, 0.35);
+    text-decoration: none;
+    color: var(--text);
+}
+
+.wh-stat-value {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.wh-stat-label {
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.wh-stat-sub {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.wh-panels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.wh-panel {
+    padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.05);
+    min-width: 0;
+}
+
+.wh-panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.wh-panel-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.wh-panel-link {
+    font-size: 12.5px;
+    color: var(--accent);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.wh-panel-link:hover {
+    text-decoration: underline;
+}
+
+.wh-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.wh-table th {
+    padding: 6px 8px;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.wh-table td {
+    padding: 8px;
+    border-bottom: 1px solid rgba(18, 17, 15, 0.06);
+    vertical-align: middle;
+    word-break: break-all;
+}
+
+.wh-table tr:last-child td {
+    border-bottom: none;
+}
+
+.wh-muted {
+    color: var(--muted);
+}
+
+.wh-empty {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.wh-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 7px;
+    border-radius: 50%;
+    vertical-align: 1px;
+}
+
+.wh-dot.is-online {
+    background: #3f5b4a;
+    box-shadow: 0 0 0 3px rgba(26, 156, 103, 0.16);
+}
+
+.wh-dot.is-offline {
+    background: #a8a29a;
+    box-shadow: 0 0 0 3px rgba(192, 198, 205, 0.22);
+}
+
+.wh-dash-foot {
+    margin: 16px 0 0;
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--muted);
+}
+
+/* ---------------- 第三方应用接入（/admin/oauthapps） ---------------- */
+
+.wh-oauth .wh-dash-sub {
+    max-width: 72ch;
+}
+
+.wh-alert {
+    margin: 0 0 14px;
+    padding: 11px 14px;
+    font-size: 13px;
+    line-height: 1.8;
+    border: 1px solid var(--border);
+    border-left-width: 3px;
+    border-radius: var(--radius-sm);
+    background: rgba(18, 17, 15, 0.04);
+}
+
+.wh-alert.is-ok {
+    color: #3f5b4a;
+    background: rgba(63, 91, 74, 0.07);
+    border-color: rgba(63, 91, 74, 0.28);
+    border-left-color: #3f5b4a;
+}
+
+.wh-alert.is-bad {
+    color: #a3341f;
+    background: rgba(163, 52, 31, 0.07);
+    border-color: rgba(163, 52, 31, 0.26);
+    border-left-color: #a3341f;
+}
+
+/* 密钥一次性回显：整页最显眼的一块，看完就该消失 */
+.wh-secret {
+    margin-bottom: 18px;
+    padding: 18px 20px;
+    background: var(--accent-weak);
+    border: 1px solid rgba(173, 76, 45, 0.34);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+}
+
+.wh-secret-title {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.wh-secret-note {
+    margin: 0 0 12px;
+    font-size: 13px;
+    line-height: 1.85;
+    color: #2d2a25;
+}
+
+.wh-secret-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.wh-secret-value {
+    flex: 1 1 320px;
+    min-width: 0;
+    padding: 11px 13px;
+    background: #fff;
+    border: 1px solid rgba(173, 76, 45, 0.34);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    line-height: 1.5;
+    word-break: break-all;
+    user-select: all;
+}
+
+/* 表单 */
+.wh-form .form-control {
+    font-size: 13px;
+}
+
+.wh-field {
+    margin-bottom: 14px;
+}
+
+.wh-field-label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.wh-field-help {
+    margin: 6px 0 0;
+    font-size: 11.5px;
+    line-height: 1.75;
+    color: var(--muted);
+}
+
+.wh-field-help code,
+.wh-kv code,
+.wh-scope-tag code {
+    padding: 1px 5px;
+    font-family: "Consolas", "SFMono-Regular", monospace;
+    font-size: 11px;
+    background: rgba(18, 17, 15, 0.055);
+    border-radius: 3px;
+    word-break: break-all;
+}
+
+.wh-fieldset {
+    padding: 12px 14px;
+    margin: 0 0 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.wh-fieldset .wh-field-label {
+    padding: 0 4px;
+}
+
+.wh-scope,
+.wh-check {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    line-height: 1.7;
+    cursor: pointer;
+}
+
+.wh-scope input,
+.wh-check input {
+    margin: 0;
+    flex: none;
+}
+
+.wh-form-actions {
+    margin-top: 4px;
+}
+
+/* 键值对 */
+.wh-kv {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 6px 14px;
+    margin: 0 0 4px;
+    font-size: 12.5px;
+    line-height: 1.75;
+}
+
+.wh-kv dt {
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.wh-kv dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+.wh-scope-tag {
+    display: inline-block;
+    margin: 0 6px 4px 0;
+    padding: 1px 8px 1px 6px;
+    font-size: 11.5px;
+    background: rgba(173, 76, 45, 0.07);
+    border-radius: 2px;
+    white-space: nowrap;
+}
+
+/* 已登记的应用 */
+.wh-apps {
+    margin-top: 12px;
+}
+
+.wh-app {
+    padding: 14px 0 16px;
+    border-top: 1px solid rgba(18, 17, 15, 0.08);
+}
+
+.wh-app.is-revoked {
+    opacity: 0.72;
+}
+
+.wh-app-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.wh-app-name {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 600;
+}
+
+.wh-app-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.wh-app-actions form {
+    margin: 0;
+}
+
+.wh-app-redirect {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+.wh-app-redirect > summary {
+    display: inline-block;
+    padding: 5px 10px;
+    font-size: 12.5px;
+    color: var(--accent);
+    cursor: pointer;
+    list-style: none;
+    border: 1px dashed rgba(173, 76, 45, 0.45);
+    border-radius: var(--radius-sm);
+}
+
+.wh-app-redirect > summary::-webkit-details-marker {
+    display: none;
+}
+
+.wh-app-redirect > summary:hover {
+    background: var(--accent-weak);
+}
+
+.wh-app-redirect form {
+    margin-top: 8px;
+}
+
+.wh-app-redirect .wh-form-actions {
+    margin-top: 8px;
+}
+
+/* ---------------- 手机 ---------------- */
+@media (max-width: 860px) {
+    .wh-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .wh-panels {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .container {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .wh-stat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .wh-stat {
+        padding: 12px 14px;
+    }
+
+    .wh-stat-value {
+        font-size: 22px;
+    }
+
+    .navbar {
+        padding: 8px 10px;
+    }
+
+    .table-responsive {
+        padding: 2px 6px;
+    }
+}
+
+/* ---------------- 无障碍：减少动效 ---------------- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .wh-stat:hover,
+    .btn:hover:not(:disabled) {
+        transform: none;
+    }
+}

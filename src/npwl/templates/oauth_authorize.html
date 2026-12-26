@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}授权登录 · {{ client_name }}{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div class="auth">
+        <div class="auth-intro">
+            <p class="eyebrow">
+                <span class="eyebrow-accent">OAuth</span>
+                <span class="eyebrow-rule" aria-hidden="true"></span>
+                <span>第三方授权</span>
+            </p>
+            <h1 class="auth-title">{{ client_name }}</h1>
+            <h1 class="auth-title">请求访问你的账号。</h1>
+
+            <p class="auth-lede">
+                同意之后，这个应用就能读取你所给予的信息，直到你取消他的授权。
+            </p>
+        </div>
+
+        <div class="auth-panel">
+            <div class="sheet">
+                <div class="sheet-head">
+                    <h2 class="sheet-title">授权登录</h2>
+                    <p class="sheet-desc">
+                        当前登录账号：<strong>{{ username }}</strong>
+                    </p>
+                </div>
+
+                {% if redirect_host %}
+                <div class="alert alert-info">
+                    授权后你会被跳转到 <strong>{{ redirect_host }}</strong>。
+                    请确认这是你自己要用并且信任的网站。
+                </div>
+                {% endif %}
+
+                <div class="kv">
+                    <span class="kv-label">当前登录账号</span>
+                    <span class="kv-value">{{ username }}</span>
+                </div>
+
+                {% for name, desc in scopes %}
+                <div class="kv">
+                    <span class="kv-label">{{ name }}</span>
+                    <span class="kv-value">{{ desc }}</span>
+                </div>
+                {% endfor %}
+
+                {% if is_public_client %}
+                <p class="help">这是个无法保管密钥的客户端，本次授权使用 PKCE 校验。</p>
+                {% endif %}
+
+                <form method="post" action="{{ url_for('oauth.oauth_authorize') }}" class="mt">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="response_type" value="code">
+                    <input type="hidden" name="client_id" value="{{ client_id }}">
+                    <input type="hidden" name="redirect_uri" value="{{ redirect_uri }}">
+                    <input type="hidden" name="scope" value="{{ scope_value }}">
+                    <input type="hidden" name="state" value="{{ state }}">
+                    <input type="hidden" name="code_challenge" value="{{ code_challenge }}">
+                    <input type="hidden" name="code_challenge_method" value="{{ code_challenge_method }}">
+
+                    <div class="btn-group">
+                        <button type="submit" name="decision" value="deny" class="btn">拒绝</button>
+                        <button type="submit" name="decision" value="approve" class="btn btn-primary">同意授权</button>
+                    </div>
+                </form>
+
+                <p class="sheet-foot">
+                    你随时可以在 <a href="{{ url_for('index') }}">首页的「授权管理」</a> 里取消授权。
+                    不确定要不要同意？那就点「拒绝」，什么都不会发生。
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

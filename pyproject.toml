@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "npwl"
+dynamic = ["version", "dependencies"]
+description = "NPWL — 可自托管的 Minecraft 服务器白名单与账号系统"
+readme = "README.md"
+requires-python = ">=3.10"
+# 代码以 Apache-2.0 发布；static/images、assets、docs/preview 的美术资源不在许可范围内，见 LICENSE/NOTICE。
+license = { text = "Apache-2.0 (artwork excluded; see LICENSE)" }
+authors = [{ name = "NPWL contributors" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Framework :: Flask",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"npwl" = ["templates/**/*.html", "static/**/*"]
+"npwl.oobe" = ["templates/oobe/*.html", "static/*"]
+
+[tool.setuptools.dynamic]
+version = { attr = "npwl.__version__" }
+dependencies = { file = ["requirements.txt"] }

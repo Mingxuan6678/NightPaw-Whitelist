@@ -1,0 +1,27 @@
+{% extends "oobe/base.html" %}
+{% block title %}启动验证{% endblock %}
+{% block panel_class %}gate{% endblock %}
+{% block content %}
+<header class="panel-head">
+    <h1 class="panel-title">欢迎</h1>
+    <p class="panel-lead">
+        为了防止攻击者，我们采用了 Token 验证。<br>
+        要运行开箱操作，请前往终端查看 OOBE-Token。
+    </p>
+</header>
+
+<form method="post" class="gate-form" novalidate>
+    <label class="sr-only" for="oobe-token">OOBE Token</label>
+    <div class="token-pill{% if error %} has-error{% endif %}">
+        <input id="oobe-token" name="key" type="text" autocomplete="off" autocapitalize="off"
+               spellcheck="false" autofocus required placeholder="键入 Token"
+               {% if error %}aria-invalid="true" aria-describedby="token-error"{% endif %}>
+        <button type="submit" class="token-next">Next <span aria-hidden="true">→</span></button>
+    </div>
+    {% if error %}
+    <p class="field-error" id="token-error" role="alert">{{ error }}</p>
+    {% else %}
+    <p class="gate-hint">Token 只出现在本次启动的终端 / 日志里，重启后会重新生成。</p>
+    {% endif %}
+</form>
+{% endblock %}

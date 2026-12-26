@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('home.page_title') }} · {{ site_name }}{% endblock %}
+
+{% block content %}
+
+{# ---------- ① 全屏 Banner：欢迎回来 ---------- #}
+<section class="banner{% if not site_mascot.image %} banner--no-mascot{% endif %}">
+    <div class="banner-inner">
+        <div class="banner-copy">
+            <p class="eyebrow">
+                <span class="eyebrow-accent">Welcome back</span>
+                <span class="eyebrow-rule" aria-hidden="true"></span>
+                <span>{{ site_tagline }}</span>
+            </p>
+
+            <h1 class="banner-title">{{ t('home.welcome', username=session['username']) }}</h1>
+
+            {% if not mc_id1 and not mc_id2 %}
+            {# 没绑 ID 是一种需要用户动手的状态，不是普通说明文案，所以用警告条 #}
+            <div class="alert alert-warn banner-warn">
+                <span class="banner-warn-icon" aria-hidden="true">⚠</span>
+                <span>
+                    {{ t('home.unbound_warning') }}
+                    <a href="#minecraft-id">{{ t('home.bind_now') }}</a>
+                </span>
+            </div>
+            {% else %}
+            <p class="banner-lede">
+                {{ t('home.bound_lede_prefix') }}<strong>{{ (1 if mc_id1 else 0) + (1 if mc_id2 else 0) }}</strong>{{ t('home.bound_lede_suffix') }}
+            </p>
+            {% endif %}
+
+            {% if request.args.get('bind') == 'ok' %}
+            <div class="alert alert-success">已绑定 Microsoft 账号，之后可以直接用 Microsoft 登录。</div>
+            {% elif request.args.get('bind') == 'conflict' %}
+            <div class="alert alert-error">这个 Microsoft 账号已经绑定了其他站内账号，无法重复绑定。</div>
+            {% elif request.args.get('bind') == 'error' %}
+            <div class="alert alert-error">绑定 Microsoft 失败，请稍后重试。</div>
+            {% elif request.args.get('bind') == 'already' %}
+            <div class="alert alert-info">你的账号已经绑定过 Microsoft 账号了。</div>
+            {% elif request.args.get('bind') == 'unbound' %}
+            <div class="alert alert-success">已解绑 Microsoft 账号，之后需要用用户名/邮箱 + 密码登录。</div>
+            {% elif request.args.get('bind') == 'not-bound' %}
+            <div class="alert alert-info">你的账号本来就没有绑定 Microsoft。</div>
+            {% endif %}
+        </div>
+
+        {# 吉祥物来自 frontend.json 的 mascot；image 留空就不显示 #}
+        {% if site_mascot.image %}
+        <div class="banner-art"{% if not site_mascot.alt %} aria-hidden="true"{% endif %}>
+            <img class="banner-mascot"
+                 src="{{ site_mascot.image }}"
+                 alt="{{ site_mascot.alt }}" width="280" height="182" decoding="async">
+        </div>
+        {% endif %}
+    </div>
+
+    <a class="banner-cue" href="#account-body">
+        <span>{{ t('home.continue') }}</span>
+        <svg viewBox="0 0 16 20" aria-hidden="true" focusable="false">
+            <path d="M2 4l6 6 6-6M2 11l6 6 6-6"/>
+        </svg>
+    </a>
+</section>
+
+<div class="page" id="account-body">
+
+    {% if banned %}
+    {# ---------- ①b 封禁通知 ---------- #}
+    <div class="ban" role="alert">
+        <div class="ban-head">
+            <span class="ban-icon" aria-hidden="true">⚠</span>
+            <h2 class="ban-title">{{ t('home.ban_title') }}</h2>
+        </div>
+        <div class="ban-body">
+            <p>{{ t('home.ban_p1') }}</p>
+            <p>{{ t('home.ban_p2') }}</p>
+            <ul>
+                <li>{{ t('home.ban_li_mc') }}</li>
+                <li>{{ t('home.ban_li_server') }}</li>
+                <li>{{ t('home.ban_li_ip') }}</li>
+            </ul>
+            <p>{{ t('home.ban_p3') }}</p>
+            <p>{{ t('home.ban_appeal_prefix') }}
+               <a href="{{ appeal_url }}" target="_blank" rel="noopener noreferrer">{{ t('home.ban_wiki_label') }}</a>{{ t('home.ban_appeal_suffix') }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    {# ---------- ② 三个入口 ---------- #}
+    <div class="entry-grid">
+        <a class="entry {% if not community_url %}is-disabled{% endif %}"
+           href="{{ community_url or '#' }}"
+           {% if community_url %}target="_blank" rel="noopener noreferrer"{% else %}aria-disabled="true" tabindex="-1"{% endif %}>
+            <span class="entry-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M17 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9.5" cy="7" r="3.5"/>
+                    <path d="M22 20v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+            </span>
+            <span class="entry-title">{{ t('home.entry_community_title') }}</span>
+            <span class="entry-desc">
+                {% if community_url %}{{ t('home.entry_community_desc') }}{% else %}{{ t('home.entry_community_empty') }}{% endif %}
+            </span>
+        </a>
+
+        <a class="entry {% if not docs_url %}is-disabled{% endif %}"
+           href="{{ docs_url or '#' }}"
+           {% if docs_url %}target="_blank" rel="noopener noreferrer"{% else %}aria-disabled="true" tabindex="-1"{% endif %}>
+            <span class="entry-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <path d="M14 2v6h6"/>
+                    <path d="M9 13h6"/>
+                    <path d="M9 17h4"/>
+                </svg>
+            </span>
+            <span class="entry-title">{{ t('home.entry_docs_title') }}</span>
+            <span class="entry-desc">
+                {% if docs_url %}{{ t('home.entry_docs_desc') }}{% else %}{{ t('home.entry_docs_empty') }}{% endif %}
+            </span>
+        </a>
+
+        <a class="entry" href="mailto:{{ support_email }}?subject={{ t('home.feedback_subject')|urlencode }}">
+            <span class="entry-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m2 7 10 6 10-6"/>
+                </svg>
+            </span>
+            <span class="entry-title">{{ t('home.entry_ticket_title') }}</span>
+            <span class="entry-desc">{{ t('home.entry_ticket_desc') }}</span>
+        </a>
+    </div>
+
+    {# ---------- ③ 主体：左侧索引 + 右侧内容 ---------- #}
+    <div class="board">
+        <aside class="aside">
+            <p class="aside-label">Index</p>
+            <p class="aside-count">
+                <strong>{{ (1 if mc_id1 else 0) + (1 if mc_id2 else 0) }}</strong>
+                个 ID 已绑定
+            </p>
+
+            <nav class="aside-list" aria-label="本页小节">
+                <a class="aside-link" href="#minecraft-id">
+                    <span>Minecraft ID</span>
+                    <span>{{ (1 if mc_id1 else 0) + (1 if mc_id2 else 0) }}/2</span>
+                </a>
+                {% if ms_login_enabled %}
+                <a class="aside-link" href="#linked-logins">
+                    <span>登录方式</span>
+                    <span>{{ '已绑定' if ms_bound else '—' }}</span>
+                </a>
+                {% endif %}
+                <a class="aside-link" href="#authorized-apps">
+                    <span>授权管理</span>
+                    <span>{{ authorized_apps|length if authorized_apps else 0 }}</span>
+                </a>
+            </nav>
+
+            <p class="aside-note">{{ t('home.aside_note') }}</p>
+        </aside>
+
+        <div class="board-main">
+            {# ---------- ③a Minecraft ID ---------- #}
+            <section class="section" id="minecraft-id">
+                <div class="section-head">
+                    <h2 class="section-title">Minecraft ID</h2>
+                    <span class="section-meta">
+                        {{ (1 if mc_id1 else 0) + (1 if mc_id2 else 0) }} / 2
+                    </span>
+                </div>
+                <p class="section-desc">{{ t('home.mc_desc') }}</p>
+
+                {% if error %}
+                <div class="alert alert-error mt">{{ error }}</div>
+                {% endif %}
+                {% if success %}
+                <div class="alert alert-success mt">{{ success }}</div>
+                {% endif %}
+
+                {% set slots = [
+                    ('mc_id1', 'ID 1', mc_id1, mc_id2, form_mc_id1, mc_id1_error),
+                    ('mc_id2', 'ID 2', mc_id2, mc_id1, form_mc_id2, mc_id2_error),
+                ] %}
+
+                <div class="section-body">
+                {% if banned %}
+                {# 封禁状态：只读展示当前绑定的 ID，不给任何编辑/解绑入口 #}
+                <div class="ban-lock">
+                    ⛔ 您的账户已被临时限制，暂时无法调整 Minecraft ID 绑定（包括解绑、修改）。
+                </div>
+                <div class="id-static">
+                    <span class="id-label">ID 1</span>
+                    <span class="id-value {% if not mc_id1 %}is-empty{% endif %}">{{ mc_id1 or '未绑定' }}</span>
+                </div>
+                <div class="id-static">
+                    <span class="id-label">ID 2</span>
+                    <span class="id-value {% if not mc_id2 %}is-empty{% endif %}">{{ mc_id2 or '未绑定' }}</span>
+                </div>
+                {% else %}
+
+                {% for field, label, current, other, form_value, field_error in slots %}
+                {% set other_field = 'mc_id2' if field == 'mc_id1' else 'mc_id1' %}
+                <details class="id-row" {% if field_error %}open{% endif %}>
+                    <summary>
+                        <span class="id-label">{{ label }}</span>
+                        <span class="id-value {% if not current %}is-empty{% endif %}">{{ current or '未绑定' }}</span>
+                        <span class="id-edit">{{ '修改' if current else '绑定' }}</span>
+                    </summary>
+
+                    <div class="id-editor">
+                        {% if field_error %}
+                        <p class="help is-error">{{ field_error }}</p>
+                        {% endif %}
+
+                        <form method="post" action="{{ url_for('index') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            {# 把这个槽位的 ID 一起提交，避免只改一个时把另一个解绑了 #}
+                            <input type="hidden" name="{{ other_field }}" value="{{ other or '' }}">
+
+                            <div class="field">
+                                <label class="label" for="input-{{ field }}">{{ label }}</label>
+                                <input class="input"
+                                       id="input-{{ field }}"
+                                       name="{{ field }}"
+                                       type="text"
+                                       value="{{ form_value or '' }}"
+                                       maxlength="16"
+                                       pattern="[A-Za-z0-9_]{1,16}"
+                                       autocomplete="off"
+                                       autocapitalize="none"
+                                       spellcheck="false">
+                                <p class="help">字母、数字、下划线，1–16 位</p>
+                            </div>
+
+                            <div class="id-actions">
+                                <button type="submit" class="btn btn-primary btn-sm">保存</button>
+                            </div>
+                        </form>
+
+                        {% if current %}
+                        <form method="post" action="{{ url_for('index') }}" class="unbind-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="{{ other_field }}" value="{{ other or '' }}">
+                            <input type="hidden" name="{{ field }}" value="">
+                            <button type="submit" class="btn btn-sm">解绑 {{ current }}</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </details>
+                {% endfor %}
+                {% endif %}
+                </div>
+
+                <p class="id-warning">{{ t('home.id_warning') }}</p>
+            </section>
+
+            {# ---------- ③b 登录方式 ---------- #}
+            {% if ms_login_enabled %}
+            <section class="section" id="linked-logins">
+                <div class="section-head">
+                    <h2 class="section-title">{{ t('home.login_section_title') }}</h2>
+                    <span class="section-meta">{{ 'Microsoft 已绑定' if ms_bound else '仅密码' }}</span>
+                </div>
+                <p class="section-desc">{{ t('home.login_section_desc') }}</p>
+
+                <div class="section-body">
+                    <div class="kv">
+                        <span class="kv-label">
+                            Microsoft 账号
+                            <span class="kv-sub">绑定后可以在登录页一键登录</span>
+                        </span>
+                        <div class="kv-value">
+                            {% if ms_bound %}
+                            <span class="status">已绑定</span>
+                            <form method="post" action="{{ url_for('unbind_microsoft') }}" class="inline-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm"
+                                        data-confirm="确定解绑 Microsoft 账号？解绑后需要用用户名/邮箱 + 密码登录；忘记密码可以用「找回密码」重置。">解绑</button>
+                            </form>
+                            {% else %}
+                            <span class="status is-off">未绑定</span>
+                            <a class="btn btn-sm" href="{{ url_for('bind_microsoft_start') }}">绑定 Microsoft 账号</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+            {% endif %}
+
+            {# ---------- ③c 授权管理 ---------- #}
+            <section class="section" id="authorized-apps">
+                <div class="section-head">
+                    <h2 class="section-title">{{ t('home.apps_section_title') }}</h2>
+                    <span class="section-meta">{{ authorized_apps|length if authorized_apps else 0 }} 个应用</span>
+                </div>
+                <p class="section-desc">{{ t('home.apps_section_desc') }}</p>
+
+                <div class="section-body">
+                    {% if authorized_apps %}
+                        {% for app in authorized_apps %}
+                        <div class="kv">
+                            <span class="kv-label">
+                                {{ app.client_name }}
+                                <span class="kv-sub">权限：{{ app.scopes|join('、') }} · 最近授权时间：{{ app.created_at }}</span>
+                            </span>
+                            <form method="post" action="{{ url_for('oauth.oauth_revoke_grant') }}" class="inline-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="client_id" value="{{ app.client_id }}">
+                                <button type="submit" class="btn btn-sm">取消授权</button>
+                            </form>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="muted small mt">目前没有任何第三方应用获得你的授权。</p>
+                    {% endif %}
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

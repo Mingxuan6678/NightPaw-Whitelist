@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="{{ site_language }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f5f2eb">
+    <title>{% block title %}{{ site_name }}{% endblock %}</title>
+
+    {# 自托管字体：首页会用到这两个字重，提前拉能少一次闪字 #}
+    <link rel="preload" href="{{ url_for('static', filename='fonts/HarmonyOS_Sans_SC_Regular.woff2') }}"
+          as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ url_for('static', filename='fonts/HarmonyOS_Sans_SC_Black.woff2') }}"
+          as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}?v={{ static_version }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <a class="skip-link" href="#main">{{ t('a11y.skip_to_main') }}</a>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="{{ url_for('index') if 'username' in session else url_for('login') }}"
+               aria-label="{{ t('brand.home_aria') }}">
+                {% if site_logo %}
+                <img class="brand-mark brand-logo-img" src="{{ site_logo }}" alt="">
+                {% else %}
+                <svg class="brand-mark" viewBox="0 0 36 36" role="img" aria-hidden="true" focusable="false">
+                    <path class="brand-leaf" d="M18 2.8c1.6 5.4 3.7 8.5 7.7 9.8 4.1 1.3 6.1.1 7.2-1.4-1.6 4.8-4.3 7.6-8.1 8.8 3.9 1.3 6.3 3.8 7.5 7.8-4.6-1.1-8.4-.6-11.4 1.1L18 33l-2.9-4.1c-3-1.7-6.8-2.2-11.4-1.1 1.2-4 3.6-6.5 7.5-7.8-3.8-1.2-6.5-4-8.1-8.8 1.1 1.5 3.1 2.7 7.2 1.4C14.3 11.3 16.4 8.2 18 2.8Z"/>
+                    <path class="brand-vein" d="M18 13.2V30.1M18 20.3c-2.8-.1-5.1-1-7-2.8M18 20.3c2.8-.1 5.1-1 7-2.8"/>
+                </svg>
+                {% endif %}
+
+                <span class="brand-lockup">
+                    <span class="brand-primary">{{ site_name }}</span>
+                    {% if site_name_en %}<span class="brand-en">{{ site_name_en }}</span>{% endif %}
+                </span>
+
+                <span class="brand-sep" aria-hidden="true"></span>
+                <span class="brand-sub">{{ t('brand.subtitle') }}</span>
+            </a>
+
+            <nav class="site-nav" aria-label="{{ t('nav.aria') }}">
+                {% for item in nav_items %}
+                <a class="nav-link{% if item.active %} is-active{% endif %}{% if item.hide_mobile %} nav-wide{% endif %}"
+                   href="{{ item.href }}"
+                   {% if item.new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+                   {% if item.active %}aria-current="page"{% endif %}>{{ item.label }}</a>
+                {% endfor %}
+            </nav>
+
+            {% if 'username' in session %}
+            <div class="account">
+                <span class="account-name" title="{{ session['username'] }}">{{ session['username'] }}</span>
+                <form method="post" action="{{ url_for('logout') }}" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-ghost btn-sm">{{ t('nav.logout') }}</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="main" id="main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <nav aria-label="{{ t('footer.terms_aria') }}">
+                <ul class="footer-links">
+                    <li><a href="https://www.minecraft.net/zh-hans/eula" target="_blank" rel="noopener noreferrer">{{ t('footer.eula') }}</a></li>
+                    <li><a href="https://www.microsoft.com/zh-cn/servicesagreement/" target="_blank" rel="noopener noreferrer">{{ t('footer.microsoft') }}</a></li>
+                    <li><a href="https://www.cloudflare.com/zh-cn/website-terms/" target="_blank" rel="noopener noreferrer">{{ t('footer.cloudflare') }}</a></li>
+                    <li><a href="{{ url_for('rules') }}">{{ t('footer.rules') }}</a></li>
+                </ul>
+            </nav>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}?v={{ static_version }}" defer></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

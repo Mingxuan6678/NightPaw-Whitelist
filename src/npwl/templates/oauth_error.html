@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('auth.oauth_error.page_title') }}{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div class="auth">
+        <div class="auth-intro">
+            <p class="eyebrow">
+                <span class="eyebrow-accent">OAuth</span>
+                <span class="eyebrow-rule" aria-hidden="true"></span>
+                <span>授权中断</span>
+            </p>
+            <h1 class="auth-title">这次授权没有完成。</h1>
+            <p class="auth-lede">
+                请求参数不合规。
+                如果你不是技术人员，请关闭此页面，什么都没有发生。
+            </p>
+        </div>
+
+        <div class="auth-panel">
+            <div class="sheet">
+                <div class="sheet-head">
+                    <h2 class="sheet-title">无法完成这次授权</h2>
+                </div>
+
+                <div class="alert alert-error">{{ message }}</div>
+
+                <p class="sheet-desc">
+                    如果你是正在接入的开发者，请检查：<code>client_id</code>、
+                    <code>redirect_uri</code>（必须和登记的一字不差）、
+                    <code>response_type=code</code>、以及 <code>scope</code> 是否在应用权限范围内。
+                    完整说明见项目里的 <code>docs/oauth.md</code>。
+                </p>
+
+                <div class="btn-group mt">
+                    <a class="btn" href="{{ url_for('index') }}">返回首页</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

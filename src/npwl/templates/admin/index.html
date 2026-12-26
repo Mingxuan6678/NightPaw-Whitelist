@@ -1,0 +1,85 @@
+{% extends 'admin/master.html' %}
+
+{% block body %}
+<div class="wh-dash">
+    <div class="wh-dash-head">
+        <h1 class="wh-dash-title">后台总览</h1>
+        <p class="wh-dash-sub">
+            数字是打开页面这一刻现查的 · {{ stats.now }} · 白名单走「{{ stats.whitelist_mode }}」
+        </p>
+    </div>
+
+    <div class="wh-stat-grid">
+        {% for card in stats.cards %}
+        <a class="wh-stat" href="{{ card.url }}">
+            <span class="wh-stat-value">{{ card.value }}</span>
+            <span class="wh-stat-label">{{ card.label }}</span>
+            <span class="wh-stat-sub">{{ card.sub }}</span>
+        </a>
+        {% endfor %}
+    </div>
+
+    <div class="wh-panels">
+        <section class="wh-panel">
+            <div class="wh-panel-head">
+                <h2 class="wh-panel-title">插件状态</h2>
+                <a class="wh-panel-link" href="{{ url_for('pluginheartbeat.index_view') }}">全部 →</a>
+            </div>
+            {% if stats.heartbeats %}
+            <table class="wh-table">
+                <thead>
+                    <tr><th>服务器</th><th>版本</th><th>在线</th><th>最后心跳</th></tr>
+                </thead>
+                <tbody>
+                    {% for hb in stats.heartbeats %}
+                    <tr>
+                        <td>
+                            <span class="wh-dot {{ 'is-online' if hb.online else 'is-offline' }}"
+                                  title="{{ '在线' if hb.online else '超过 10 分钟没上报' }}"></span>
+                            {{ hb.server_name }}
+                        </td>
+                        <td>{{ hb.version }}</td>
+                        <td>{{ hb.players }}</td>
+                        <td class="wh-muted">{{ hb.last_seen }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="wh-empty">还没有插件上报过心跳。服务器装好白名单插件、配好 Key 之后，这里会出现。</p>
+            {% endif %}
+        </section>
+
+        <section class="wh-panel">
+            <div class="wh-panel-head">
+                <h2 class="wh-panel-title">最近注册</h2>
+                <a class="wh-panel-link" href="{{ url_for('user.index_view') }}">用户管理 →</a>
+            </div>
+            {% if stats.recent_users %}
+            <table class="wh-table">
+                <thead>
+                    <tr><th>ID</th><th>用户名</th><th>邮箱</th><th>MC ID</th></tr>
+                </thead>
+                <tbody>
+                    {% for user in stats.recent_users %}
+                    <tr>
+                        <td class="wh-muted">{{ user.id }}</td>
+                        <td>{{ user.username }}</td>
+                        <td>{{ '已验证' if user.email_verified else '未验证' }}</td>
+                        <td>{{ user.mc_id1 or user.mc_id2 or '—' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="wh-empty">还没有人注册。</p>
+            {% endif %}
+        </section>
+    </div>
+
+    <p class="wh-dash-foot">
+        后台的删除是直接从数据库里删掉的，没有回收站，点之前看清楚。
+        用户管理里不显示也不允许修改密码哈希 —— 玩家改密码请让他们走网站上的「找回密码」。
+    </p>
+</div>
+{% endblock %}

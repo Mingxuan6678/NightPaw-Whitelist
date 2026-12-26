@@ -1,0 +1,75 @@
+{% extends "oobe/base.html" %}
+{% block title %}站点与管理员{% endblock %}
+{% block content %}
+<header class="panel-head">
+    <p class="eyebrow">站点基础 · SITE</p>
+    <h1 class="panel-title">站点与管理员</h1>
+    <p class="panel-lead">站点地址用来生成 OAuth 签发方和登录回调；管理员账号只用于登录后台。</p>
+</header>
+
+{% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+
+<form method="post" class="form" novalidate>
+    <div class="field{% if field_errors.site_url %} has-error{% endif %}">
+        <label for="site_url">站点地址</label>
+        <input id="site_url" name="site_url" type="text" inputmode="url" autocomplete="url"
+               value="{{ form.site_url or suggested_site_url }}" required
+               placeholder="https://example.com"
+               {% if field_errors.site_url %}aria-invalid="true" aria-describedby="site_url-error"{% endif %}>
+        {% if field_errors.site_url %}
+        <p class="field-error" id="site_url-error">{{ field_errors.site_url }}</p>
+        {% else %}
+        <p class="hint">只填根地址。线上必须 HTTPS；本机试用可填 http://localhost:5000。</p>
+        {% endif %}
+    </div>
+
+    <div class="field-group">
+        <div class="field{% if field_errors.admin_username %} has-error{% endif %}">
+            <label for="admin_username">管理员用户名</label>
+            <input id="admin_username" name="admin_username" type="text" autocomplete="username"
+                   value="{{ form.admin_username or default_username }}" required
+                   pattern="[A-Za-z0-9_]{3,20}" maxlength="20" autocapitalize="off" spellcheck="false">
+            {% if field_errors.admin_username %}
+            <p class="field-error">{{ field_errors.admin_username }}</p>
+            {% else %}
+            <p class="hint">3–20 位字母、数字或下划线。</p>
+            {% endif %}
+        </div>
+        <div class="field{% if field_errors.admin_email %} has-error{% endif %}">
+            <label for="admin_email">管理员邮箱 <span class="optional">可不填</span></label>
+            <input id="admin_email" name="admin_email" type="email" autocomplete="email"
+                   value="{{ form.admin_email }}" placeholder="admin@example.com" maxlength="120">
+            {% if field_errors.admin_email %}<p class="field-error">{{ field_errors.admin_email }}</p>{% endif %}
+        </div>
+    </div>
+
+    <div class="field{% if field_errors.admin_password %} has-error{% endif %}">
+        <label for="admin_password">管理员密码{% if has_password %} <span class="optional">留空则保持原密码</span>{% endif %}</label>
+        <input id="admin_password" name="admin_password" type="password" autocomplete="new-password"
+               minlength="8" {% if not has_password %}required{% endif %}
+               placeholder="{{ '已设置，不回显' if has_password else '至少 8 位' }}"
+               {% if field_errors.admin_password %}aria-invalid="true" aria-describedby="admin_password-error"{% endif %}>
+        {% if field_errors.admin_password %}
+        <p class="field-error" id="admin_password-error">{{ field_errors.admin_password }}</p>
+        {% endif %}
+    </div>
+
+    <div class="field{% if field_errors.admin_password_confirm %} has-error{% endif %}">
+        <label for="admin_password_confirm">再次输入密码</label>
+        <input id="admin_password_confirm" name="admin_password_confirm" type="password" autocomplete="new-password"
+               minlength="8" {% if not has_password %}required{% endif %}
+               placeholder="再输入一次" {% if field_errors.admin_password_confirm %}aria-invalid="true"{% endif %}>
+        {% if field_errors.admin_password_confirm %}<p class="field-error">{{ field_errors.admin_password_confirm }}</p>{% endif %}
+    </div>
+
+    <p class="fine-print">
+        密码会作为启动同步配置写进本机的 <code>.env</code>（数据库里仍然只存哈希）。请使用本站专用密码；
+        向导自始至终只在本机处理它。
+    </p>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">下一步 <span aria-hidden="true">→</span></button>
+        <span class="action-note">约 2 分钟完成全部设置</span>
+    </div>
+</form>
+{% endblock %}

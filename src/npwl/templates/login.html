@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('auth.login.page_title') }}{% endblock %}
+
+{% block head %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div class="auth">
+        <div class="auth-intro">
+            <p class="eyebrow">
+                <span class="eyebrow-accent">Account</span>
+                <span class="eyebrow-rule" aria-hidden="true"></span>
+            </p>
+            <h1 class="auth-title">{{ t('auth.login.hero') }}</h1>
+            <p class="auth-lede">
+                {{ t('auth.login.lede') }}
+            </p>
+        </div>
+
+        <div class="auth-panel">
+            <div class="sheet">
+                <div class="sheet-head">
+                    <h2 class="sheet-title">登录</h2>
+                    <p class="sheet-desc">使用用户名或密码登录</p>
+                </div>
+
+                {% if error %}
+                <div class="alert alert-error">{{ error }}</div>
+                {% endif %}
+
+                <form method="post" action="{{ url_for('login') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="field">
+                        <label class="label" for="username">用户名或邮箱</label>
+                        <input class="input"
+                               id="username"
+                               name="username"
+                               type="text"
+                               autocomplete="username"
+                               autocapitalize="none"
+                               spellcheck="false"
+                               required
+                               autofocus>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" for="password">密码</label>
+                        <input class="input"
+                               id="password"
+                               name="password"
+                               type="password"
+                               autocomplete="current-password"
+                               required>
+                    </div>
+
+                    {# 条款说明：放在密码框和 Turnstile 组件之间；一句一行 #}
+                    <div class="legal-note">
+                        <p>{{ t('auth.login.agree_prefix') }}<a href="{{ url_for('rules') }}">{{ t('legal.rules_link') }}</a>。</p>
+                        <p>本站使用了 Cloudflare Turnstile 来保护站点安全，详阅<a href="https://www.cloudflare.com/zh-cn/website-terms/" target="_blank" rel="noopener noreferrer">《Cloudflare 用户协议》</a>。</p>
+                    </div>
+
+                    <div class="turnstile-slot">
+                        <div class="cf-turnstile"
+                             data-sitekey="{{ site_key }}"
+                             data-action="login"
+                             data-callback="turnstileCallback"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">登录</button>
+                </form>
+
+                {% if ms_login_enabled %}
+                <div class="auth-divider"><span>或</span></div>
+                <a class="btn btn-block btn-ms" href="{{ url_for('ms_login') }}">
+                    <svg width="16" height="16" viewBox="0 0 21 21" aria-hidden="true" focusable="false">
+                        <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
+                        <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
+                        <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
+                        <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
+                    </svg>
+                    使用 Microsoft Account 登录
+                </a>
+                <div class="legal-note">
+                    <p>使用 Microsoft Account 登录，即视为同意<a href="https://www.microsoft.com/zh-cn/servicesagreement/" target="_blank" rel="noopener noreferrer">《Microsoft 服务协议》</a>与相关条款。</p>
+                </div>
+                {% endif %}
+
+                <div class="links">
+                    <a href="{{ url_for('forgot_password') }}">忘记密码</a>
+                    <a href="{{ url_for('find_username') }}">忘记用户名</a>
+                    <a href="{{ url_for('register') }}">注册新账号</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

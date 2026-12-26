@@ -1,0 +1,31 @@
+{% extends "oobe/base.html" %}
+{% block title %}等待重启{% endblock %}
+{% block content %}
+<header class="panel-head">
+    <p class="eyebrow">等待重启 · RESTART</p>
+    <h1 class="panel-title">配置已写好。</h1>
+    <p class="panel-lead">检测到项目根目录已经有 <code>.env</code>。当前进程仍在安装模式里，重启服务后就会回到正式站点。</p>
+</header>
+
+<div class="done-file">
+    <span>配置文件</span>
+    <code>{{ env_path }}</code>
+</div>
+
+<ol class="restart-steps">
+    <li>
+        <span class="restart-num">1</span>
+        <span><strong>回到运行服务的终端</strong><small>直接运行 <code>python app.py</code> 的话，按 <kbd>Ctrl</kbd> + <kbd>C</kbd> 停掉它。</small></span>
+    </li>
+    <li>
+        <span class="restart-num">2</span>
+        <span><strong>用原来的命令重新启动</strong><small>Supervisor / systemd / 宝塔托管的，在面板里重启 NPWL 服务即可。</small></span>
+    </li>
+    <li>
+        <span class="restart-num">3</span>
+        <span><strong>重新打开站点</strong><small>向导只在缺少 <code>.env</code> 时出现；重启后就是正常登录页和后台。</small></span>
+    </li>
+</ol>
+
+<p class="fine-print">向导不会覆盖已有配置，也不会自动结束当前进程。如果刚才是别人写的配置，请先确认文件来源。</p>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "oobe/base.html" %}
+{% block title %}开源许可{% endblock %}
+{% block content %}
+<header class="panel-head">
+    <p class="eyebrow">必读 · LICENSE</p>
+    <h1 class="panel-title">开源许可</h1>
+    <p class="panel-lead">在输入 OOBE Token 之前，请先阅读并确认下面的许可说明。代码与随项目分发的美术资源，适用不同的许可范围。</p>
+</header>
+
+<section class="license-block">
+    <h2>代码 · Apache License 2.0</h2>
+    <p>Copyright © 2026 Lethric。你可以使用、修改和分发本项目代码；完整条款见根目录
+        <code>LICENSE</code>。分发时请保留许可与声明。</p>
+</section>
+
+<div class="notice notice-strong">
+    <strong>美术资源不在 Apache-2.0 范围内。</strong>
+    <code>static/images/</code>、<code>assets/</code>、<code>docs/preview/</code> 由 Lethric
+    保留全部权利（All Rights Reserved）。正式上线前请替换或删除为你有权使用的素材。
+</div>
+
+<section class="license-block">
+    <h2>第三方组件</h2>
+    <ul class="plain-list">
+        <li>Flask / Werkzeug / Jinja2 — BSD-3-Clause（Pallets）</li>
+        <li>SQLAlchemy — MIT</li>
+        <li>Flask-Admin — BSD-3-Clause</li>
+        <li>waitress — ZPL 2.1</li>
+        <li>requests — Apache-2.0</li>
+        <li>HarmonyOS Sans 字体 — HarmonyOS Sans Fonts License（华为）</li>
+    </ul>
+    <p>完整清单、许可证原文和字体许可见根目录 <code>NOTICE</code> 与
+        <code>THIRD-PARTY-LICENSE/</code>。</p>
+</section>
+
+{% if ack %}
+<div class="form-actions">
+    <a class="btn btn-primary" href="{{ next_url }}">{{ next_label }} <span aria-hidden="true">→</span></a>
+</div>
+{% else %}
+<form method="post" class="form license-ack" novalidate>
+    {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+    <label class="check-card">
+        <input type="checkbox" name="agree" value="yes" required
+               {% if error %}aria-invalid="true"{% endif %}>
+        <span>
+            <strong>我已阅读并理解以上许可说明</strong>
+            <small>我了解代码采用 Apache-2.0，而美术资源不在该许可范围内；上线前会替换或删除无权使用的素材。</small>
+        </span>
+    </label>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">我已了解，继续 <span aria-hidden="true">→</span></button>
+        <span class="action-note">确认后才会进入 Token 验证</span>
+    </div>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('auth.find_username.page_title') }}{% endblock %}
+
+{% block head %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div class="auth">
+        <div class="auth-intro">
+            <p class="eyebrow">
+                <span class="eyebrow-accent">Recover</span>
+                <span class="eyebrow-rule" aria-hidden="true"></span>
+                <span>白名单自助系统</span>
+            </p>
+            <h1 class="auth-title">忘了用户名，<br>也能找回来。</h1>
+            <p class="auth-lede">
+                输入注册时用的邮箱，我们会把用户名发到那个邮箱里。
+                没收到就翻一下垃圾邮件，或者直接发工单。
+            </p>
+        </div>
+
+        <div class="auth-panel">
+            <div class="sheet">
+                <div class="sheet-head">
+                    <h2 class="sheet-title">找回用户名</h2>
+                    <p class="sheet-desc">只认注册邮箱，别的信息一概不发。</p>
+                </div>
+
+                {% if error %}
+                <div class="alert alert-error">{{ error }}</div>
+                {% endif %}
+                {% if success %}
+                <div class="alert alert-success">{{ success }}</div>
+                {% endif %}
+
+                <form method="post" action="{{ url_for('find_username') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="field">
+                        <label class="label" for="email">邮箱地址</label>
+                        <input class="input"
+                               id="email"
+                               name="email"
+                               type="email"
+                               autocomplete="email"
+                               spellcheck="false"
+                               required
+                               autofocus>
+                    </div>
+
+                    <div class="turnstile-slot">
+                        <div class="cf-turnstile"
+                             data-sitekey="{{ site_key }}"
+                             data-action="find-username"
+                             data-callback="turnstileCallback"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">发送用户名</button>
+                </form>
+
+                <div class="links">
+                    <a href="{{ url_for('forgot_password') }}">忘记密码</a>
+                    <a href="{{ url_for('login') }}">返回登录</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

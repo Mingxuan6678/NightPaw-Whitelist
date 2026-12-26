@@ -1,0 +1,19 @@
+name: NPWLWhitelist
+version: '1.0.0'
+main: cn.nightpaw.npwl.whitelist.WhitelistPlugin
+api-version: '1.21'
+authors: [NPWL Contributors]
+description: NPWL 白名单插件：从账号站拉取名单，玩家进服时校验是否已绑定 MC ID
+website: https://gitee.com/lethric/npwl
+
+commands:
+  fl:
+    description: NPWL 白名单插件管理命令
+    usage: /fl <status|sync|list|allow|deny|unallow|undeny|reload>
+    permission: npwlwhitelist.admin
+    permission-message: §c你没有权限使用这个命令
+
+permissions:
+  npwlwhitelist.admin:
+    description: 允许使用 /fl 管理命令（查看状态、手动同步、临时放行/封禁）
+    default: op

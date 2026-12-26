@@ -1,0 +1,133 @@
+NPWL (NightPawWhitelist)
+Copyright 2026 Lethric
+
+This product includes software developed by third parties. The following
+notices are provided in compliance with the license terms of the respective
+components. The full text of each license is reproduced in the
+`THIRD-PARTY-LICENSE/` directory of this repository.
+
+==============================================================================
+Third-Party Python Packages (PyPI)
+==============================================================================
+
+This project depends on the following Python packages. They are NOT included
+in this repository; they are installed from the Python Package Index (PyPI) via
+`requirements.txt`. Their copyright and license notices are reproduced here as
+required by their respective licenses. The full text of each package's license
+is provided in the `THIRD-PARTY-LICENSE/` directory (one file per package).
+
+  Flask 3.1.2                - BSD-3-Clause        https://opensource.org/license/bsd-3-clause
+  Flask-SQLAlchemy 3.1.1     - BSD-3-Clause        https://opensource.org/license/bsd-3-clause
+  Flask-WTF 1.2.2            - BSD-3-Clause        https://opensource.org/license/bsd-3-clause
+  Flask-Admin 2.0.2          - BSD-3-Clause        https://opensource.org/license/bsd-3-clause
+  Werkzeug 3.1.5             - BSD-3-Clause        https://opensource.org/license/bsd-3-clause
+  SQLAlchemy 2.0.46          - MIT                 https://opensource.org/license/mit
+  requests 2.32.5            - Apache-2.0          https://www.apache.org/licenses/LICENSE-2.0
+  python-dotenv 1.2.1        - BSD-3-Clause        https://opensource.org/license/bsd-3-clause
+  waitress 3.0.2             - ZPL 2.1             https://opensource.org/license/zpl-2-1
+  WTForms 3.2.1              - BSD-3-Clause        https://opensource.org/license/bsd-3-clause
+  Jinja2 3.1.6               - BSD-3-Clause        https://opensource.org/license/bsd-3-clause
+  MarkupSafe 3.0.3           - BSD-3-Clause        https://opensource.org/license/bsd-3-clause
+  itsdangerous 2.2.0         - BSD-3-Clause        https://opensource.org/license/bsd-3-clause
+  click 8.3.1                - BSD-3-Clause        https://opensource.org/license/bsd-3-clause
+  blinker 1.9.0              - MIT                 https://opensource.org/license/mit
+  greenlet 3.3.1             - MIT                 https://opensource.org/license/mit
+  typing_extensions 4.15.0   - PSF-2.0             https://opensource.org/license/python-2-0
+  urllib3 2.6.3              - MIT                 https://opensource.org/license/mit
+  idna 3.11                  - BSD-3-Clause        https://opensource.org/license/bsd-3-clause
+  certifi 2026.1.4           - MPL-2.0             https://www.mozilla.org/en-US/MPL/2.0/
+  charset-normalizer 3.4.4   - MIT                 https://opensource.org/license/mit
+  colorama 0.4.6             - BSD-3-Clause        https://opensource.org/license/bsd-3-clause
+
+  Copyright and license notices:
+
+  - Flask, Werkzeug, Jinja2, MarkupSafe, itsdangerous, click, and their
+    related projects are Copyright (c) by the Pallets project and individual
+    contributors (https://palletsprojects.com/). Licensed under the BSD
+    3-Clause License.
+  - Flask-SQLAlchemy is Copyright (c) by the Flask-SQLAlchemy contributors.
+    Licensed under the BSD 3-Clause License.
+  - Flask-WTF and WTForms are Copyright (c) by the WTForms project and
+    contributors. Licensed under the BSD 3-Clause License.
+  - Flask-Admin is Copyright (c) by the Flask-Admin contributors. Licensed
+    under the BSD 3-Clause License.
+  - SQLAlchemy is Copyright (c) 2005-2026 Michael Bayer and contributors
+    (https://www.sqlalchemy.org/). Licensed under the MIT License.
+  - requests is Copyright (c) 2012 Kenneth Reitz and contributors. Licensed
+    under the Apache License, Version 2.0.
+  - python-dotenv is Copyright (c) 2014 Saurabh Kumar. Licensed under the
+    BSD 3-Clause License.
+  - waitress is Copyright (c) by the Zope Foundation and Contributors.
+    Licensed under the Zope Public License, Version 2.1 (ZPL 2.1). The ZPL
+    does not grant permission to use Zope trademarks or trade names except
+    as required for reasonable and customary use in describing the origin
+    of the work.
+  - blinker is Copyright (c) 2006 Jason Kirtland. Licensed under the MIT
+    License.
+  - greenlet is Copyright (c) Armin Rigo, Christian Tismer and contributors.
+    Licensed under the MIT License, except that certain files
+    (src/greenlet/slp_platformselect.h and the files in
+    src/greenlet/platform/) are derived from Stackless Python and are
+    subject to the Python Software Foundation License, Version 2 (PSF-2.0)
+    instead. See the greenlet LICENSE and LICENSE.PSF files.
+  - typing_extensions is Copyright (c) by the Python Software Foundation.
+    Licensed under the Python Software Foundation License (PSF-2.0). The
+    PSF License does not grant permission to use PSF trademarks or trade
+    names to endorse or promote products or services.
+  - urllib3 is Copyright (c) by the urllib3 contributors. Licensed under the
+    MIT License.
+  - idna is Copyright (c) by the idna contributors. Licensed under the BSD
+    3-Clause License.
+  - certifi is Copyright (c) by the certifi contributors. Licensed under the
+    Mozilla Public License, Version 2.0 (MPL-2.0). This package bundles a
+    modified version of ca-bundle.crt (the Mozilla CA Root Certificates
+    bundle), also made available under the MPL-2.0.
+  - charset-normalizer is Copyright (c) by the charset-normalizer
+    contributors. Licensed under the MIT License.
+  - colorama is Copyright (c) 2010 Jonathan Hartley. Licensed under the BSD
+    3-Clause License.
+
+  Additional notes on bundled / dual-licensed components:
+
+  - Flask-Admin (BSD-3-Clause) bundles third-party front-end assets under
+    flask_admin/static/vendor/:
+      * Select2, Copyright 2014 Igor Vaynberg, dual-licensed under the
+        Apache License, Version 2.0 OR the GNU General Public License
+        version 2 (GPL-2.0) — either may be chosen to govern use. See
+        `THIRD-PARTY-LICENSE/Flask-Admin_Select2.txt`.
+      * Font Awesome Free 5.1.0 (icons under the CC BY 4.0 License, fonts
+        under the SIL Open Font License 1.1, code under the MIT License).
+        The Flask-Admin vendor directory does not include a copy of the
+        license file; the full text, retrieved from the official Font
+        Awesome repository, is provided in
+        `THIRD-PARTY-LICENSE/FontAwesome-Free-5.1.0.txt`.
+
+  The exact license text for each package is reproduced in full in the
+  `THIRD-PARTY-LICENSE/` directory (one file per package, named
+  `<Package>.txt`; greenlet additionally has `greenlet.PSF.txt` for the
+  PSF-licensed Stackless Python derived files).
+
+==============================================================================
+HarmonyOS Sans Fonts
+==============================================================================
+
+This product includes the following font files:
+
+  src/npwl/static/fonts/HarmonyOS_Sans_SC_Regular.woff2
+  src/npwl/static/fonts/HarmonyOS_Sans_SC_Black.woff2
+
+Copyright 2021 Huawei Device Co., Ltd.
+
+HarmonyOS Sans Fonts Software is licensed under the HarmonyOS Sans Fonts
+License Agreement. The full text of this agreement is provided in
+`src/npwl/static/fonts/LICENSE.txt` and must be retained in any copy of the fonts.
+
+In accordance with the HarmonyOS Sans Fonts License Agreement:
+
+  - A prominent notice stating that HarmonyOS Sans Fonts are used is
+    required in the software;
+  - No modifications to the fonts or any of their individual components are
+    permitted;
+  - The fonts may not be redistributed or sold on a standalone basis; and
+  - The copyright notice and the agreement must be retained in any copies of
+    the fonts.

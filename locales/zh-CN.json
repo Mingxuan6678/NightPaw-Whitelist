@@ -1,0 +1,123 @@
+{
+  "meta": {
+    "language_name": "简体中文"
+  },
+  "brand": {
+    "name": "落叶飘零",
+    "name_en": "FallenLeaves",
+    "tagline": "白名单自助系统",
+    "subtitle": "账号管理",
+    "network_name": "{brand_en} Network™ Account",
+    "starlight_name": "{site_name} 🌟星光手册",
+    "signature": "{site_name}管理团队·洛夜",
+    "home_aria": "{site_name} {site_name_en}，返回账号首页"
+  },
+  "links": {
+    "site_home": "https://example.com",
+    "wiki": "https://example.com",
+    "appeal": "https://example.com"
+  },
+  "a11y": {
+    "skip_to_main": "跳到主要内容"
+  },
+  "nav": {
+    "aria": "站点导航",
+    "home": "首页",
+    "announcements": "公告",
+    "account": "账号管理",
+    "wiki": "星光手册",
+    "logout": "登出"
+  },
+  "footer": {
+    "terms_aria": "条款与协议",
+    "eula": "Minecraft 最终用户许可协议",
+    "microsoft": "Microsoft 服务协议",
+    "cloudflare": "Cloudflare 用户协议",
+    "rules": "玩家守则与隐私说明"
+  },
+  "legal": {
+    "rules_link": "《{site_name}玩家守则与隐私说明》"
+  },
+  "home": {
+    "page_title": "我的账号",
+    "welcome": "欢迎回来，{username}。",
+    "unbound_warning": "你的账号还没有绑定任何 Minecraft ID。绑定之后才能进入、访问{site_name} Minecraft 系列服务器及衍生服务。",
+    "bind_now": "现在去绑定 →",
+    "bound_lede_prefix": "已绑定 ",
+    "bound_lede_suffix": " 个 Minecraft ID，白名单由系统自动同步。",
+    "continue": "继续探索",
+    "ban_title": "账户已被临时限制",
+    "ban_p1": "我们的服务团队发现，此 {brand_en} Network™ Account 名下的 Minecraft ID 似乎在 {brand_en} 🌟Starlight™ 服务器出现了违反《{site_name} 玩家守则》的情况。",
+    "ban_p2": "您的账户现已被临时限制：",
+    "ban_li_mc": "暂时无法调整本账号绑定的 Minecraft ID（包括解绑、修改）；",
+    "ban_li_server": "账号名下的所有 Minecraft ID 暂时无法进入服务器，直到限制解除或本季度结束；",
+    "ban_li_ip": "您的 IP 可能已被暂时限制进入服务器。",
+    "ban_p3": "这不是一则正式封禁通知——我们的服务团队也可能出错，我们对此致歉。",
+    "ban_appeal_prefix": "如需申诉，请前往",
+    "ban_wiki_label": "{site_name} 🌟星光手册",
+    "ban_appeal_suffix": "，登录本账号查看详细处理信息，或参阅邮箱内收到的服务团队邮件。",
+    "entry_community_title": "前往交流群",
+    "entry_community_desc": "和一起玩{site_name}的人交流",
+    "entry_community_empty": "管理员还没配置群链接",
+    "entry_docs_title": "查看文档",
+    "entry_docs_desc": "里面的内容肯定能帮助到你",
+    "entry_docs_empty": "管理员还没配置文档链接",
+    "entry_ticket_title": "发送邮件工单",
+    "entry_ticket_desc": "联系不上管理员时，给我们写邮件",
+    "feedback_subject": "{site_name}问题反馈",
+    "aside_note": "绑定后需要重新连接服务器才会生效。遇到问题可以走页面上的邮件工单。",
+    "mc_desc": "在这里开启你的冒险之旅。点行末的「修改」可以更换 ID，留空保存就是解绑。",
+    "id_warning": "警告：请勿为朋友或陌生人绑定 ID。这里的 Minecraft ID 与你的账号绑定，该 ID 在服务器内的违规行为会一并算在你头上。绑定后需要重新连接服务器才会生效。",
+    "login_section_title": "登录方式",
+    "login_section_desc": "绑定 Microsoft 账号后，可以直接用 Microsoft 登录本站；不影响现在的密码登录。",
+    "apps_section_title": "授权管理",
+    "apps_section_desc": "管理你的账号绑定的第三方平台或活动。列表中的应用有权访问你绑定的 Minecraft ID 等信息，你可以随时在这里取消。同一个应用只显示一条，显示的是最近一次授权的时间。"
+  },
+  "auth": {
+    "login": {
+      "page_title": "登录 · {site_name}",
+      "hero": "继续冒险。",
+      "lede": "登录 {network}",
+      "agree_prefix": "点击登录即代表同意我们的"
+    },
+    "register": {
+      "page_title": "注册 · {site_name}",
+      "hero": "启航",
+      "lede": "注册 {network}，即可登录我们提供的所有服务。",
+      "agree_prefix": "继续注册即代表同意我们的"
+    },
+    "forgot_password": {
+      "page_title": "找回密码 · {site_name}"
+    },
+    "find_username": {
+      "page_title": "找回用户名 · {site_name}"
+    },
+    "complete_signup": {
+      "page_title": "完善账号 · {site_name}"
+    },
+    "oauth_error": {
+      "page_title": "无法完成授权 · {site_name}"
+    }
+  },
+  "rules": {
+    "page_title": "玩家守则与隐私说明 · {site_name}",
+    "eyebrow": "玩家守则与隐私说明",
+    "title": "{site_name}玩家守则与隐私说明",
+    "lede": "本页同时包含「玩家行为守则」和「个人信息收集说明」，最后更新：{updated}",
+    "scope_p1": "{site_name} MC 服务器（下称“本服”）的账号系统由本页面所在站点提供。你注册账号、绑定 Minecraft ID、使用第三方应用登录，都属于使用本服服务，需要遵守本说明，以及下方列出的各项上游协议："
+  },
+  "admin": {
+    "app_name": "{site_name} · 管理后台",
+    "brand_title": "{site_name} · 管理后台",
+    "oauth_name_placeholder": "会显示在玩家看到的授权页上，例如「{site_name}玩家论坛」"
+  },
+  "email": {
+    "verification_subject": "{site_name} - 邮箱验证码",
+    "verification_body": "\n你的验证码：{code}\n\n注意，这东西 {minutes} 分钟后就废了，过期就别来找我抱怨。\n\n如果不是你在操作……那就当没看到吧。\n\n——{signature}\n\n    ",
+    "username_subject": "{site_name}：你的用户名",
+    "username_body": "  \n        嘿，{username}：\n\n        你要找回用户名？那就是它：{username}\n\n        不是你自己操作的？那就当没看到吧。\n\n        ——{signature}\n        "
+  },
+  "log": {
+    "opening": "{site_name}开门营业"
+  }
+}

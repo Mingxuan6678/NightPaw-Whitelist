@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('rules.page_title') }}{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div class="doc-layout">
+        <aside class="aside doc-toc">
+            <p class="aside-label">Contents</p>
+            <nav class="aside-list" aria-label="文档目录">
+                <a class="aside-link" href="#s1"><span>说明范围</span></a>
+                <a class="aside-link" href="#s2"><span>玩家守则</span></a>
+                <a class="aside-link" href="#s3"><span>收集哪些信息</span></a>
+                <a class="aside-link" href="#s4"><span>交给谁</span></a>
+                <a class="aside-link" href="#s5"><span>保存多久</span></a>
+                <a class="aside-link" href="#s6"><span>你的权利</span></a>
+                <a class="aside-link" href="#s7"><span>Cookie</span></a>
+                <a class="aside-link" href="#s8"><span>未成年人</span></a>
+                <a class="aside-link" href="#s9"><span>数据保护</span></a>
+                <a class="aside-link" href="#s10"><span>变更与联系</span></a>
+            </nav>
+            <p class="aside-note">最后更新：{{ updated }}</p>
+        </aside>
+
+        <div>
+            <div class="doc-head">
+                <p class="eyebrow">
+                    <span class="eyebrow-accent">Rules</span>
+                    <span class="eyebrow-rule" aria-hidden="true"></span>
+                    <span>{{ t('rules.eyebrow') }}</span>
+                </p>
+                <h1 class="doc-title">{{ t('rules.title') }}</h1>
+                <p class="doc-lede">
+                    {{ t('rules.lede', updated=updated) }}
+                </p>
+            </div>
+
+            <div class="doc">
+                <h2 id="s1">一、这份说明管什么</h2>
+                <p>
+                    {{ t('rules.scope_p1') }}
+                </p>
+                <ul>
+                    <li><a href="https://www.minecraft.net/zh-hans/eula" target="_blank" rel="noopener noreferrer">Minecraft 最终用户许可协议（EULA）</a></li>
+                    <li><a href="https://www.microsoft.com/zh-cn/servicesagreement/" target="_blank" rel="noopener noreferrer">Microsoft 服务协议</a></li>
+                    <li><a href="https://www.cloudflare.com/zh-cn/website-terms/" target="_blank" rel="noopener noreferrer">Cloudflare 用户协议</a></li>
+                </ul>
+
+                <h2 id="s2">二、玩家守则（简单版）</h2>
+                <ul>
+                    <li><strong>ID 只绑定你自己的账号。</strong>请不要替朋友、陌生人或小号绑定 ID——绑定后该 ID 的行为记在你名下。</li>
+                    <li><strong>不要用漏洞、外挂、脚本破坏服务器。</strong>包括但不限于刷物品、卡墙、自动挖矿、恶意刷屏。</li>
+                    <li><strong>不要骚扰他人。</strong>包括辱骂、歧视、恶意 PVP、破坏他人建筑。</li>
+                    <li><strong>一个玩家一个账号。</strong>重复注册、恶意占用 ID 会被清理。</li>
+                    <li><strong>违规处理：</strong>由管理员按情节轻重给予警告、移出白名单、封禁账号等处理。</li>
+                    <li><strong>有问题走正规渠道：</strong>交流群或邮件工单（见首页）。</li>
+                </ul>
+
+                <h2 id="s3">三、我们收集哪些信息</h2>
+                <table>
+                    <thead>
+                        <tr><th>信息</th><th>什么时候产生</th><th>用来干什么</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>用户名</td><td>注册时填写</td><td>登录、在页面显示、第三方登录时标识你</td></tr>
+                        <tr><td>邮箱地址</td><td>注册时填写</td><td>发送验证码、找回密码/用户名</td></tr>
+                        <tr><td>密码</td><td>注册时设置</td><td>只保存不可逆的哈希值（scrypt），<strong>我们看不到你的明文密码</strong></td></tr>
+                        <tr><td>绑定的 Minecraft ID</td><td>你在首页绑定时</td><td>下发到服务器白名单</td></tr>
+                        <tr><td>邮箱验证码记录</td><td>点"发送验证码"时</td><td>校验身份；10 分钟过期，过期 1 天后自动删除</td></tr>
+                        <tr><td>第三方授权记录</td><td>你同意某个第三方应用时</td><td>记录它拿到了哪些权限；令牌只保存哈希值</td></tr>
+                        <tr><td>IP 地址</td><td>每次请求</td><td>只用于发送验证码的频率限制（内存中，重启即清空，<strong>不写入数据库</strong>）</td></tr>
+                    </tbody>
+                </table>
+                <p class="help">
+                    我们不收集：真实姓名、身份证号、手机号、地理位置、通讯录、相册。
+                    没有广告 SDK，没有第三方统计脚本，没有用户画像。
+                </p>
+
+                <h2 id="s4">四、会把这些信息交给谁</h2>
+                <ul>
+                    <li><strong>Cloudflare（Turnstile 人机验证）</strong>：注册、登录、找回密码时会加载它的验证组件，
+                        它能看到你的 IP 和浏览器信息，用于判断是不是机器人。</li>
+                    <li><strong>邮件服务商（如 163 邮箱）</strong>：发送验证码和找回邮件时，你的邮箱地址和邮件内容会经过它。</li>
+                    <li><strong>MCSManager 与 MC 服务器</strong>：为了让白名单生效，会收到你绑定的 Minecraft ID；
+                        游戏服务器的常规日志会记录游戏 ID 和连接 IP。</li>
+                    <li><strong>你授权的第三方应用</strong>：只能看到你在授权页同意的范围（用户名 / 邮箱 / MC ID）。
+                        这些权限你随时可以在首页「授权管理」里取消。</li>
+                </ul>
+                <p class="help">除上述情况、法律法规要求、或保护服务器与他人安全所必需，我们不会向任何人出售或分享你的信息。</p>
+
+                <h2 id="s5">五、保存多久</h2>
+                <table>
+                    <thead><tr><th>数据</th><th>保存期限</th></tr></thead>
+                    <tbody>
+                        <tr><td>账号（用户名、邮箱、密码哈希、绑定的 ID）</td><td>账号存续期间；删号时删除</td></tr>
+                        <tr><td>邮箱验证码</td><td>10 分钟内有效；过期 1 天后自动清理</td></tr>
+                        <tr><td>第三方授权令牌</td><td>访问令牌 1 小时、刷新令牌 30 天；取消授权立即失效</td></tr>
+                        <tr><td>发信频率限制记录</td><td>仅内存，进程重启即清空</td></tr>
+                    </tbody>
+                </table>
+
+                <h2 id="s6">六、你的权利</h2>
+                <ul>
+                    <li><strong>查看</strong>：首页能看到你绑定的 MC ID 和已授权的第三方应用。</li>
+                    <li><strong>更正</strong>：用户名、邮箱目前不能自己改，请联系管理员。</li>
+                    <li><strong>解绑 / 撤回授权</strong>：首页「Minecraft ID」区可以解绑；「授权管理」区可以取消任何第三方应用的授权。</li>
+                    <li><strong>删除账号</strong>：联系管理员删除。删除后你的绑定关系会从白名单移除，第三方令牌全部失效。</li>
+                </ul>
+
+                <h2 id="s7">七、Cookie 与本地存储</h2>
+                <p>
+                    本站在你登录后只写一个会话 Cookie（签名后的登录状态），关闭浏览器或退出登录即失效；
+                    另有 CSRF 防护用的表单令牌。没有广告或追踪类 Cookie。
+                </p>
+
+                <h2 id="s8">八、未成年人</h2>
+                <p>
+                    如果你未满 18 岁，请在监护人知情并同意的情况下使用本服。
+                    涉及充值时请务必先征得监护人同意（本服目前没有充值项目）。
+                </p>
+
+                <h2 id="s9">九、我们怎么保护这些数据</h2>
+                <ul>
+                    <li>密码与令牌只保存哈希值，即使数据库泄漏也拿不到可用凭证。</li>
+                    <li>全站建议通过 HTTPS 访问（正式部署时请确认地址栏是锁标志）。</li>
+                    <li>登录有会话超时；表单有 CSRF 防护；发验证码有频率限制。</li>
+                    <li>管理员后台需要单独的管理员权限才能进入。</li>
+                </ul>
+
+                <h2 id="s10">十、变更与联系方式</h2>
+                <p>
+                    本说明如有修改，会更新本页顶部的"最后更新"日期。继续使用本服即视为接受修改后的说明。
+                </p>
+                <p>
+                    对本说明有疑问、想查看/删除自己的信息，请发邮件到
+                    <a href="mailto:{{ support_email }}">{{ support_email }}</a>，
+                    或通过首页的邮件工单联系我们。
+                </p>
+            </div>
+
+            <div class="doc-foot">
+                <a class="btn" href="{{ url_for('index') if 'username' in session else url_for('login') }}">返回</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

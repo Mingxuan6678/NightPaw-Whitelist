@@ -1,0 +1,29 @@
+# NPWL (NightPawWhitelist) 运行依赖
+# 版本按开发虚拟环境（Python 3.13.7 / pip 25.1.1）中实际安装的版本锁定
+# 安装： .venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# ---------- 直接依赖 ----------
+Flask==3.1.2
+Flask-SQLAlchemy==3.1.1
+Flask-WTF==1.2.2
+Flask-Admin==2.0.2
+Werkzeug==3.1.5
+SQLAlchemy==2.0.46
+requests==2.32.5
+python-dotenv==1.2.1
+waitress==3.0.2
+
+# ---------- 间接依赖（随直接依赖一并锁定，保证可复现） ----------
+WTForms==3.2.1
+Jinja2==3.1.6
+MarkupSafe==3.0.3
+itsdangerous==2.2.0
+click==8.3.1
+blinker==1.9.0
+greenlet==3.3.1
+typing_extensions==4.15.0
+urllib3==2.6.3
+idna==3.11
+certifi==2026.1.4
+charset-normalizer==3.4.4
+colorama==0.4.6

@@ -1,0 +1,63 @@
+{% extends "oobe/base.html" %}
+{% block title %}发件邮箱{% endblock %}
+{% block content %}
+<header class="panel-head">
+    <p class="eyebrow">邮件 · MAIL</p>
+    <h1 class="panel-title">发件邮箱</h1>
+    <p class="panel-lead">注册验证码、找回密码都靠它送达。现在没有也可以先跳过，之后在 <code>.env</code> 补齐。</p>
+</header>
+
+{% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+
+<form method="post" class="form" novalidate>
+    <div class="field-group field-group--server">
+        <div class="field{% if field_errors.smtp_server %} has-error{% endif %}">
+            <label for="smtp_server">SMTP 服务器</label>
+            <input id="smtp_server" name="smtp_server" type="text" autocomplete="off"
+                   value="{{ form.smtp_server }}" placeholder="smtp.163.com"
+                   {% if field_errors.smtp_server %}aria-invalid="true"{% endif %}>
+            {% if field_errors.smtp_server %}<p class="field-error">{{ field_errors.smtp_server }}</p>{% endif %}
+        </div>
+        <div class="field{% if field_errors.smtp_port %} has-error{% endif %}">
+            <label for="smtp_port">端口</label>
+            <input id="smtp_port" name="smtp_port" type="text" inputmode="numeric" maxlength="5"
+                   value="{{ form.smtp_port }}" placeholder="465"
+                   {% if field_errors.smtp_port %}aria-invalid="true"{% endif %}>
+            {% if field_errors.smtp_port %}<p class="field-error">{{ field_errors.smtp_port }}</p>{% endif %}
+        </div>
+    </div>
+
+    <div class="field{% if field_errors.smtp_username %} has-error{% endif %}">
+        <label for="smtp_username">发件邮箱账号</label>
+        <input id="smtp_username" name="smtp_username" type="email" autocomplete="email"
+               value="{{ form.smtp_username }}" placeholder="your_email@163.com" maxlength="120">
+        {% if field_errors.smtp_username %}<p class="field-error">{{ field_errors.smtp_username }}</p>{% endif %}
+    </div>
+
+    <div class="field{% if field_errors.smtp_password %} has-error{% endif %}">
+        <label for="smtp_password">邮箱授权码{% if has_password %} <span class="optional">留空则保持原授权码</span>{% endif %}</label>
+        <input id="smtp_password" name="smtp_password" type="password" autocomplete="off"
+               placeholder="{{ '已保存，不回显' if has_password else '不是邮箱登录密码' }}">
+        {% if field_errors.smtp_password %}
+        <p class="field-error">{{ field_errors.smtp_password }}</p>
+        {% else %}
+        <p class="hint">163 邮箱在设置里开启 SMTP 后获取授权码；服务器用 <code>smtp.163.com</code>，端口 <code>465</code>。</p>
+        {% endif %}
+    </div>
+
+    <div class="field{% if field_errors.from_email %} has-error{% endif %}">
+        <label for="from_email">发件人地址 <span class="optional">默认同上</span></label>
+        <input id="from_email" name="from_email" type="email" autocomplete="email"
+               value="{{ form.from_email }}" placeholder="留空则使用发件账号" maxlength="120">
+        {% if field_errors.from_email %}<p class="field-error">{{ field_errors.from_email }}</p>{% endif %}
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" name="action" value="next" class="btn btn-primary">保存，下一步 <span aria-hidden="true">→</span></button>
+        <button type="submit" name="action" value="skip" class="btn btn-quiet" formnovalidate>
+            {% if skipped and not error %}仍然跳过{% else %}暂时跳过{% endif %}
+        </button>
+    </div>
+    <p class="fine-print">跳过不影响后台登录，但玩家暂时收不到注册 / 找回密码验证码。</p>
+</form>
+{% endblock %}

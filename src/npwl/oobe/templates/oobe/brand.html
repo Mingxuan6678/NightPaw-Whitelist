@@ -1,0 +1,71 @@
+{% extends "oobe/base.html" %}
+{% block title %}站点名称与 Logo · NPWL 首次安装{% endblock %}
+{% block content %}
+<header class="panel-head">
+    <p class="eyebrow">品牌 · IDENTITY</p>
+    <h1 class="panel-title">站点名称与 Logo</h1>
+    <p class="panel-lead">先给站点一个名字和记号。这些会写进 <code>frontend.json</code>，之后也能改；密钥和后端配置仍然留在 <code>.env</code>。</p>
+</header>
+
+{% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+
+<form method="post" class="form" novalidate>
+    <div class="field{% if field_errors.site_name %} has-error{% endif %}">
+        <label for="site_name">站名</label>
+        <input id="site_name" name="site_name" type="text" autocomplete="organization"
+               value="{{ form.site_name }}" required maxlength="40" autofocus
+               placeholder="例如：落叶飘零"
+               {% if field_errors.site_name %}aria-invalid="true" aria-describedby="site_name-error"{% endif %}>
+        {% if field_errors.site_name %}
+        <p class="field-error" id="site_name-error">{{ field_errors.site_name }}</p>
+        {% else %}
+        <p class="hint">显示在页头、页面标题、邮件和后台；1–40 个字，不建议频繁更换。</p>
+        {% endif %}
+    </div>
+
+    <div class="field-group">
+        <div class="field{% if field_errors.site_name_en %} has-error{% endif %}">
+            <label for="site_name_en">英文名 <span class="optional">可留空</span></label>
+            <input id="site_name_en" name="site_name_en" type="text" autocomplete="off"
+                   value="{{ form.site_name_en }}" maxlength="40" placeholder="MyServer">
+            {% if field_errors.site_name_en %}<p class="field-error">{{ field_errors.site_name_en }}</p>{% endif %}
+        </div>
+        <div class="field{% if field_errors.site_tagline %} has-error{% endif %}">
+            <label for="site_tagline">标语 <span class="optional">可留空</span></label>
+            <input id="site_tagline" name="site_tagline" type="text" autocomplete="off"
+                   value="{{ form.site_tagline }}" maxlength="80" placeholder="白名单自助系统">
+            {% if field_errors.site_tagline %}<p class="field-error">{{ field_errors.site_tagline }}</p>{% endif %}
+        </div>
+    </div>
+
+    <div class="field{% if field_errors.site_logo %} has-error{% endif %}">
+        <label for="site_logo">Logo <span class="optional">可留空，用内置叶子</span></label>
+        <input id="site_logo" name="site_logo" type="text" autocomplete="off" spellcheck="false"
+               value="{{ form.site_logo }}" maxlength="500" placeholder="/static/images/my-logo.png">
+        {% if field_errors.site_logo %}
+        <p class="field-error">{{ field_errors.site_logo }}</p>
+        {% else %}
+        <p class="hint">填站内路径（如 <code>/static/images/my-logo.png</code>）或 <code>https://</code> 图片地址；建议方形透明底。</p>
+        {% endif %}
+    </div>
+
+    <div class="field{% if field_errors.site_language %} has-error{% endif %}">
+        <label for="site_language">站点语言文件</label>
+        <select id="site_language" name="site_language">
+            {% for code, label in languages %}
+            <option value="{{ code }}"{% if form.site_language == code %} selected{% endif %}>{{ label }}（{{ code }}）</option>
+            {% endfor %}
+        </select>
+        {% if field_errors.site_language %}
+        <p class="field-error">{{ field_errors.site_language }}</p>
+        {% else %}
+        <p class="hint">默认用简体中文；想改文案或加语言，把 JSON 放进项目根目录的 <code>locales/</code> 再刷新本页。</p>
+        {% endif %}
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">下一步 <span aria-hidden="true">→</span></button>
+        <span class="action-note">这些就是游客眼里的第一印象</span>
+    </div>
+</form>
+{% endblock %}

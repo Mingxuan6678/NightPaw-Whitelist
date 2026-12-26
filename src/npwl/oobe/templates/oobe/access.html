@@ -1,0 +1,92 @@
+{% extends "oobe/base.html" %}
+{% block title %}登录验证{% endblock %}
+{% block content %}
+<header class="panel-head">
+    <p class="eyebrow">入口 · ACCESS</p>
+    <h1 class="panel-title">登录验证</h1>
+    <p class="panel-lead">Turnstile 保护登录和注册。NPWL 对未配置的状态是默认拒绝；公网站点必须填写自己的真密钥。</p>
+</header>
+
+{% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+
+<form method="post" class="form" novalidate>
+    <div class="field-group">
+        <div class="field{% if field_errors.turnstile_site_key %} has-error{% endif %}">
+            <label for="turnstile_site_key">Turnstile Site Key</label>
+            <input id="turnstile_site_key" name="turnstile_site_key" type="text" autocomplete="off"
+                   value="{{ form.turnstile_site_key }}" spellcheck="false"
+                   {% if not local %}required{% endif %}
+                   placeholder="0x4AAAAAA…">
+            {% if field_errors.turnstile_site_key %}<p class="field-error">{{ field_errors.turnstile_site_key }}</p>{% endif %}
+        </div>
+        <div class="field{% if field_errors.turnstile_secret_key %} has-error{% endif %}">
+            <label for="turnstile_secret_key">Turnstile Secret Key</label>
+            <input id="turnstile_secret_key" name="turnstile_secret_key" type="password" autocomplete="off"
+                   spellcheck="false" {% if not local %}required{% endif %}
+                   placeholder="{{ '已保存，留空则保持' if has_turnstile_secret else '0x4AAAAAA…' }}">
+            {% if field_errors.turnstile_secret_key %}<p class="field-error">{{ field_errors.turnstile_secret_key }}</p>{% endif %}
+        </div>
+    </div>
+
+    <div class="field{% if field_errors.turnstile_hostnames %} has-error{% endif %}">
+        <label for="turnstile_hostnames">允许的域名</label>
+        <input id="turnstile_hostnames" name="turnstile_hostnames" type="text" autocomplete="off"
+               value="{{ form.turnstile_hostnames }}" spellcheck="false" placeholder="example.com,www.example.com">
+        {% if field_errors.turnstile_hostnames %}
+        <p class="field-error">{{ field_errors.turnstile_hostnames }}</p>
+        {% else %}
+        <p class="hint">默认就是 <code>{{ default_host }}</code>，多个域名用英文逗号分隔。</p>
+        {% endif %}
+    </div>
+
+    {% if local %}
+    <label class="check-card{% if field_errors.local_bypass %} has-error{% endif %}">
+        <input type="checkbox" name="local_bypass" value="1" {% if form.local_bypass %}checked{% endif %}>
+        <span>
+            <strong>仅本机试用：暂时关闭人机验证</strong>
+            <small>会写入 <code>TURNSTILE_DISABLED=True</code>。只对 localhost / 回环地址开放；上线前必须改回真密钥并删除这行。</small>
+        </span>
+    </label>
+    {% if field_errors.local_bypass %}<p class="field-error">{{ field_errors.local_bypass }}</p>{% endif %}
+    {% endif %}
+
+    <details class="optional"{% if ms_open %} open{% endif %}>
+        <summary>
+            <span><strong>Microsoft 账号登录</strong><small>可选 · 玩家可以用 Microsoft 账号登录或绑定</small></span>
+        </summary>
+        <div class="details-body">
+            <p class="hint">在 Azure Portal → Microsoft Entra ID → 应用注册里创建应用。重定向 URI 填：<br>
+                <code class="wrap-code">{{ data.site_url }}/auth/microsoft/callback</code>
+            </p>
+            <div class="field{% if field_errors.ms_client_id %} has-error{% endif %}">
+                <label for="ms_client_id">Application (client) ID</label>
+                <input id="ms_client_id" name="ms_client_id" type="text" autocomplete="off" spellcheck="false"
+                       value="{{ form.ms_client_id }}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+                {% if field_errors.ms_client_id %}<p class="field-error">{{ field_errors.ms_client_id }}</p>{% endif %}
+            </div>
+            <div class="field{% if field_errors.ms_client_secret %} has-error{% endif %}">
+                <label for="ms_client_secret">客户端密钥（Client Secret）</label>
+                <input id="ms_client_secret" name="ms_client_secret" type="password" autocomplete="off"
+                       placeholder="{{ '已保存，留空则保持' if has_ms_secret else '新建客户端密码时生成，只显示一次' }}">
+                {% if field_errors.ms_client_secret %}<p class="field-error">{{ field_errors.ms_client_secret }}</p>{% endif %}
+            </div>
+            <div class="field{% if field_errors.ms_tenant %} has-error{% endif %}">
+                <label for="ms_tenant">账号类型（MS_TENANT）</label>
+                <input id="ms_tenant" name="ms_tenant" type="text" autocomplete="off"
+                       value="{{ form.ms_tenant }}" placeholder="common">
+                {% if field_errors.ms_tenant %}
+                <p class="field-error">{{ field_errors.ms_tenant }}</p>
+                {% else %}
+                <p class="hint"><code>common</code> 个人 + 工作/学校；<code>organizations</code> 仅组织；<code>consumers</code> 仅个人。也可以填租户 ID。</p>
+                {% endif %}
+            </div>
+            <p class="fine-print">不要在这里填密钥以外的其他 Azure 设置；密钥只写进本机 <code>.env</code>。</p>
+        </div>
+    </details>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">下一步 <span aria-hidden="true">→</span></button>
+        <span class="action-note">所有配置还没写入磁盘</span>
+    </div>
+</form>
+{% endblock %}

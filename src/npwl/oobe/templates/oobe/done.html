@@ -1,0 +1,49 @@
+{% extends "oobe/base.html" %}
+{% block title %}安装完成{% endblock %}
+{% block content %}
+<header class="panel-head">
+    <p class="eyebrow">完成 · READY</p>
+    <h1 class="panel-title">配置已写入。</h1>
+    <p class="panel-lead">文件已经锁好权限。现在只差最后一步：<strong>让服务重新读取配置。</strong></p>
+</header>
+
+<div class="done-file">
+    <span>后端配置 · 前端配置</span>
+    <code>{{ result.env_path }}</code>
+    {% if result.frontend_path %}<code>{{ result.frontend_path }}</code>{% endif %}
+</div>
+
+<ol class="restart-steps">
+    <li>
+        <span class="restart-num">1</span>
+        <span><strong>回到运行服务的终端</strong><small>直接运行 <code>python app.py</code> 的话，按 <kbd>Ctrl</kbd> + <kbd>C</kbd> 停掉它。</small></span>
+    </li>
+    <li>
+        <span class="restart-num">2</span>
+        <span><strong>用原来的命令重新启动</strong><small>Supervisor / systemd / 宝塔托管的，在面板里重启 NPWL 服务即可。</small></span>
+    </li>
+    <li>
+        <span class="restart-num">3</span>
+        <span><strong>打开登录页</strong><small>用 <code>{{ result.admin_username }}</code> 登录，后台入口是 <code>/admin</code>。</small></span>
+    </li>
+</ol>
+
+{% if result.turnstile_disabled %}
+<div class="notice notice-strong">
+    <strong>这是本机试用配置，不要直接上线。</strong>
+    Turnstile 已被关闭。上线前请到 Cloudflare 申请真密钥并写回 <code>.env</code>，同时删除 <code>TURNSTILE_DISABLED</code>。
+</div>
+{% endif %}
+{% if not result.smtp_enabled %}
+<div class="notice">
+    <strong>还没有发件邮箱。</strong>
+    后台可以登录，但新玩家暂时收不到注册验证码。之后照着 <code>.env.example</code> 补齐 SMTP 再重启。
+</div>
+{% endif %}
+
+<div class="form-actions">
+    <a class="btn btn-primary" href="{{ result.site_url }}/login">重启后打开登录页 <span aria-hidden="true">→</span></a>
+    <a class="btn btn-quiet" href="{{ url_for('oobe.start') }}">回到首页</a>
+</div>
+<p class="fine-print">本页不会自动刷新；服务重启后，向导只在缺少 <code>.env</code> 时出现，之后打开站点就是正式登录页。</p>
+{% endblock %}
