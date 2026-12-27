@@ -96,6 +96,7 @@ cd mc-plugins/whitelist
 | [docs/plugin.md](docs/plugin.md) | MC 插件安装、配置、`/fl` 命令和接口 |
 | [docs/oauth.md](docs/oauth.md) | OAuth 2.0 接入说明 |
 | [docs/README.md](docs/README.md) | 全部文档索引 |
+| [CHANGELOG.md](CHANGELOG.md) | 版本更新记录 |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 开发环境、测试与提交前检查 |
 | [SECURITY.md](SECURITY.md) | 安全漏洞私下报告方式 |
 
