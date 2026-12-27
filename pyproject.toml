@@ -8,7 +8,7 @@ dynamic = ["version", "dependencies"]
 description = "NPWL — 可自托管的 Minecraft 服务器白名单与账号系统"
 readme = "README.md"
 requires-python = ">=3.10"
-# 代码以 Apache-2.0 发布；static/images、assets、docs/preview 的美术资源不在许可范围内，见 LICENSE/NOTICE。
+# 代码、文档与预览截图以 Apache-2.0 发布；仅 assets/Layson_Q.png 不在许可范围内，见 LICENSE/NOTICE。
 license = { text = "Apache-2.0 (artwork excluded; see LICENSE)" }
 authors = [{ name = "NPWL contributors" }]
 classifiers = [

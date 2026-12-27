@@ -5,7 +5,7 @@
 玩家用邮箱注册并绑定 Minecraft ID；账号站统一管理白名单，MC 服务器通过插件实时校验。也支持 MCSManager 下发和 OAuth 2.0 第三方登录。
 
 - 项目：<https://gitee.com/lethric/npwl>
-- 许可证：Apache-2.0（美术资源除外，见文末）
+- 许可证：Apache-2.0（仅 `assets/` 素材例外，见文末）
 
 ## 功能
 
@@ -102,6 +102,7 @@ cd mc-plugins/whitelist
 ## 许可证与素材
 
 - 代码按 **Apache License 2.0** 发布，见 [LICENSE](LICENSE)。
-- 美术资源 **不在 Apache-2.0 范围内**：`src/npwl/static/images/`、`assets/`、`docs/preview/` 保留所有权利。正式上线前请替换为你有权使用的素材。
+- `assets/` 下的 `Layson_Q.png`（与本项目早期欢迎猫为同一素材）**不在 Apache-2.0 范围内**，保留所有权利；正式上线前请替换或删除为你有权使用的素材。
+- 文档、界面截图（`docs/preview/`）和其余源代码一样按 Apache-2.0 发布。
 - `src/npwl/static/fonts/` 的 HarmonyOS Sans 字体保留原许可。
 - 第三方依赖与字体的许可声明见 [NOTICE](NOTICE) 和 [THIRD-PARTY-LICENSE/](THIRD-PARTY-LICENSE/)。

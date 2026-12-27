@@ -97,8 +97,7 @@ print('=' * 72)
 print('2. 敏感文件是否可被下载')
 print('=' * 72)
 for path in ('/.env', '/instance/users.db', '/src/npwl/templates/base.html',
-             '/src/npwl/app.py', '/app.py',
-             '/static/images/Background.HIF', '/assets/Background-original.HIF'):
+             '/src/npwl/app.py', '/app.py'):
     code = client.get(path).status_code
     check(code == 404, '中', f'{path} 不可下载', f'返回 {code}', f'{path} -> 404')
 check(client.get('/static/js/app.js').status_code == 200, '高', '正常的静态资源仍可访问')

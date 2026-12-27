@@ -50,7 +50,7 @@ cd mc-plugins\whitelist
 - 不要提交生成文件、虚拟环境、IDE 配置、数据库、日志、真实密钥或压缩包。
 - 新配置项必须写进 `.env.example`（后端）或 `frontend.example.json` 的校验逻辑与文档（前端），并补测试。
 - 新增 Python 依赖请同步 `requirements.txt`，并更新 `NOTICE` / `THIRD-PARTY-LICENSE/`（如适用）。
-- 美术资源（`src/npwl/static/images/`、`assets/`、`docs/preview/`）不在 Apache-2.0 范围内，提交替换素材前确认你拥有分发权利。
+- `assets/Layson_Q.png` 不在 Apache-2.0 范围内，提交替换素材前确认你拥有分发权利；不要把它重新加进页面默认素材。
 
 ## 安全问题
 

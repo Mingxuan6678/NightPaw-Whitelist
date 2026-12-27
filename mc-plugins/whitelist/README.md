@@ -31,4 +31,4 @@ $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
 
 ## 测试说明
 
-仓库当前没有 JUnit 测试（`build.gradle.kts` 里的 JUnit 依赖是预留）。完整的接口级回归在网站侧 `tests/smoke_test.py` 的 `[18]` 节；Paper 1.21.1 / 1.21.11 的本地集成测试环境已移出仓库（见 `NPWL_DEVELOPER-local-archive/paper-test-20261019/`）。
+当前没有 Java 自动化测试；网站侧的插件 API 回归在 `tests/smoke_test.py`。插件已用 Gradle `clean build` 验证，欢迎通过 Issue / Pull Request 补充测试。

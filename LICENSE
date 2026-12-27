@@ -213,15 +213,13 @@ the scope of the Apache License, Version 2.0 and all rights, title and
 interest in and to the Art Assets are retained by Lethric (All Rights
 Reserved):
 
-  - src/npwl/static/images/          (e.g. background.jpg, welcome-cat.png)
-  - assets/                 (e.g. Layson_Q.png, Background-original.HIF)
-  - docs/preview/           (UI screenshots / preview images)
+  - assets/                 (Layson_Q.png)
 
 Terms:
 
   1. The Art Assets (including, without limitation, all images and original
-     assets under the `src/npwl/static/images/`, `assets/`, and `docs/preview/`
-     directories) are NOT licensed under the Apache License, Version 2.0.
+     assets under the `assets/` directory) are NOT licensed under the Apache
+     License, Version 2.0.
      All rights, title, and interest in and to the Art Assets are retained by
      Lethric (All Rights Reserved). Without prior written permission from
      Lethric, you may not copy, modify, distribute, sublicense, or use the
@@ -234,8 +232,9 @@ Terms:
      Art Assets.
 
   3. These Additional Terms do not alter the Apache License, Version 2.0 as
-     applied to the remaining source code, documentation, and other files in
-     this repository (unless otherwise stated), nor do they alter the
+     applied to the remaining source code, documentation (including
+     `docs/preview/` screenshots), and other files in this repository
+     (unless otherwise stated), nor do they alter the
      separate terms applicable to third-party components. Third-party
      copyright and license notices — including the HarmonyOS Sans fonts
      (Copyright 2021 Huawei Device Co., Ltd., licensed under the HarmonyOS
@@ -250,8 +249,8 @@ Terms:
 
 条款（中文参考 / Chinese reference only; the English text above prevails）:
 
-  1. 美术资源（包括但不限于 `src/npwl/static/images/`、`assets/`、`docs/preview/`
-     目录下的全部图片与原始素材）不在 Apache License 2.0 的许可范围内，
+  1. 美术资源（包括但不限于 `assets/` 目录下的全部图片与原始素材）不在
+     Apache License 2.0 的许可范围内，
      其全部权利由 Lethric 保留（All Rights Reserved）。未经 Lethric 书面许可，
      不得复制、修改、分发、再许可或将美术资源用于本地评估本项目之外的任何用途。
 
@@ -259,8 +258,9 @@ Terms:
      合法权利的素材。任何部署者应自行承担使用、修改或删除美术资源所产生的
      全部责任。
 
-  3. 本附加条款不改变 Apache License 2.0 对仓库中其余源代码、文档及其他文件
-     （除非另有说明）的许可；也不改变第三方组件所适用的各自许可条款。第三方
+  3. 本附加条款不改变 Apache License 2.0 对仓库中其余源代码、文档（包括
+     `docs/preview/` 界面截图）及其他文件（除非另有说明）的许可；也不改变
+     第三方组件所适用的各自许可条款。第三方
      版权与许可声明——包括 HarmonyOS Sans 字体（Copyright 2021 Huawei Device
      Co., Ltd.，适用《HarmonyOS Sans Fonts License Agreement》，全文见
      `src/npwl/static/fonts/LICENSE.txt`）以及 `requirements.txt` 中所列的 PyPI 包——

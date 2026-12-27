@@ -35,7 +35,7 @@
             <li><code>server</code>：<code>name</code>（必填站名）、<code>name_en</code>、<code>description</code>、<code>logo</code>、<code>language</code>（如 zh-CN）；</li>
             <li><code>links</code>：<code>site_home</code> / <code>wiki</code> / <code>appeal</code> / <code>community</code> / <code>docs</code> / <code>support_email</code>；</li>
             <li><code>nav</code>：数组，每项 <code>{"label": "首页", "href": "{site_home}"}</code>；可带 <code>active_on</code>、<code>new_tab</code>、<code>hide_mobile</code>。<code>[]</code> 或 <code>null</code> 隐藏导航；省略用默认；</li>
-            <li><code>mascot</code>：可选，默认不显示；显式写 <code>{"image": "/static/images/welcome-cat.png", "alt": "Layson_Q"}</code> 才出现，省略 / <code>null</code> / <code>image</code> 留空都隐藏；</li>
+            <li><code>mascot</code>：可选，默认不显示；显式写 <code>{"image": "/static/images/your-mascot.png", "alt": "你的吉祥物"}</code> 才出现，省略 / <code>null</code> / <code>image</code> 留空都隐藏；</li>
             <li><code>rules_updated</code>：玩家守则页日期，如 <code>2026-10-26</code>。</li>
         </ul>
         <p class="wh-env-guide-foot">保存前会严格校验 JSON 与字段；有问题会拒绝写入并指出位置，不会覆盖原文件。旧文件备份到 <code>instance/config-backups/</code>（最多 5 份）。</p>

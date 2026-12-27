@@ -1,51 +1,41 @@
-# 文档索引
+# NPWL 文档
 
-本索引说明每份文档的用途和状态。最后一次全面核对：**2026-12-27**（新增新版管理后台、`.env`/`frontend.json` 编辑器）。
-文档不能代替运行实测，尤其涉及线上配置的结论，请使用文中的 curl 和自检命令验证。
+按使用目的找文档即可。示例里的 `account.example.com`、`whitelist-app` 请替换成你自己的域名和目录。
 
-## 当前有效：部署和配置
+## 第一次使用
 
-| 文档 | 给谁看 / 讲什么 |
-|---|---|
-| [README.md](../README.md) | 总说明。本地启动、OOBE 首次安装向导、WSGI、Nginx 反代、CSRF/回环跳转/CDN 排查、配置表、数据库、上线清单、插件接入概览和更新记录 |
-| [.env.example](../.env.example) | **配置项的唯一模板**。复制为 `.env` 后填写；包含 SMTP（163 用 465）、Turnstile、反代/CDN、会话 Cookie、Microsoft/OAuth、插件等全部选项 |
-| [frontend.example.json](../frontend.example.json) + [locales/README.md](../locales/README.md) | 前端配置模板（OOBE 据此创建运行时 `frontend.json`，实例配置不入库）：站名/描述/Logo/语言、导航、入口链接、吉祥物；另有 `locales/*.json` 文案包说明 |
-| [deploy-new-server.md](deploy-new-server.md) | 全新 Linux 服务器（宝塔）从裸机到能登录：目录、依赖、`.env`、`wsgi.py`、Nginx 反代/HTTPS、CDN、防火墙、Supervisor、迁移、验收和备份 |
+| 文档 | 适合谁 / 内容 |
+| --- | --- |
+| [README](../README.md) | 项目介绍、Windows / Linux 一键安装、启动和基本配置 |
+| [deploy-new-server.md](deploy-new-server.md) | 在全新 Linux 服务器（宝塔面板）上完整部署：域名、HTTPS、Nginx 反代、数据库备份和上线检查 |
+| [plugin.md](plugin.md) | 给 MC 服务器装白名单插件：安装、`config.yml`、`/fl` 命令和排错 |
+| [oauth.md](oauth.md) | 把 NPWL 当成 OAuth 2.0 登录中心，第三方论坛 / 机器人的接入步骤 |
 
-## 当前有效：功能接入
+首次启动只需要 `install.ps1` / `install.sh` 和 `start.ps1` / `start.sh`；没有 `.env` 时浏览器会进入 OOBE 向导。
 
-| 文档 | 给谁看 / 讲什么 |
-|---|---|
-| [oauth.md](oauth.md) | 第三方应用的 OAuth 2.0 接入。包含后台「第三方应用」创建步骤、CLI、端点、授权码/PKCE、令牌轮换、错误码和已知未做事项 |
-| [plugin.md](plugin.md) | MC 服务端插件安装、`config.yml`、`/fl` 运维命令、排错和纯文本接口协议。名单只包含未封禁用户 |
-| [examples/README.md](../examples/README.md) | 可运行的迷你论坛示例。**示例不会自动在你的数据库登记 client_id**，须先创建应用并设置环境变量 |
-| [locales/README.md](../locales/README.md) | `frontend.json` 的站点名称 / 英文名 / 描述 / Logo / 导航配置，以及 `locales/*.json` 文案包、占位符和新增语言步骤 |
-| [后台界面预览](preview/admin-overview.png) | 2026-12-27 新版 `/admin`：左侧 NPWL 导航、总览；同目录含 `admin-env.png`、`admin-frontend.png`、`admin-users.png` |
+## 配置参考
 
-## 历史记录（不要当现行安装步骤）
+| 文件 | 内容 |
+| --- | --- |
+| [.env.example](../.env.example) | 后端配置模板：数据库、SMTP、Turnstile、反代、OAuth、Microsoft 登录、SQLite 等；复制为 `.env` 或由 OOBE 生成 |
+| [frontend.example.json](../frontend.example.json) | 前端配置模板：站名、Logo、导航、链接、吉祥物；OOBE 会以它为模板创建不入库的 `frontend.json` |
+| [locales/README.md](../locales/README.md) | 页面文案、新增语言、`frontend.json` 可用字段和占位符 |
 
-| 文档 | 说明 |
-|---|---|
-| `NPWL_DEVELOPER-local-archive/paper-test-20261019/`（仓库外） | 2026-10-19 的本地 Paper 集成测试环境、三份测试说明和日志/存档；约 700 MB。已移出本仓库，不参与源码/安装包分发。当前插件回归看 `tests/smoke_test.py` 和 `mc-plugins/whitelist/` |
-| `NPWL_DEVELOPER-local-archive/cleanup-20261226/`（仓库外） | 旧 `junk/` 邮件草稿、`cf.md` 第三方 Turnstile 操作笔记、旧 release 包和本地截图/日志已移到这里，不再出现在源码树中 |
+登录管理后台 `/admin` 后，也可以在 **`.ENV 设置`** 和 **`FRONTEND 设置`** 中直接编辑这两份配置并查看示例。
 
-## 不属于项目说明的文件
+## 界面预览
 
-- `src/npwl/static/fonts/LICENSE.txt`：字体许可证，不能改写。
-- `CONTRIBUTING.md` / `SECURITY.md`：贡献约定、提交前自查与安全漏洞私下报告方式。
-- 仓库外的 `NPWL_DEVELOPER-local-archive/paper-test-20261019/`：本地测试服原始日志/证据，不是使用文档。
+- [管理后台总览](preview/admin-overview.png)（另见 `admin-users.png`、`admin-oauth-apps.png`、`admin-env.png`、`admin-frontend.png`）
+- [玩家首页](preview/index.png)、[登录页](preview/login.png)、[玩家守则](preview/rules.png)
+- [OOBE 首次安装](preview/oobe-start.png)：[开源许可](preview/oobe-license.png) → [站点品牌](preview/oobe-brand.png) → [确认配置](preview/oobe-review.png)
 
-## 改文档时的约定
+## 二次开发
 
-1. 改配置项先改 [.env.example](../.env.example) 和 README 的配置表，再同步部署文档。
-2. 改 OAuth 后台或 CLI 行为要同时改 [oauth.md](oauth.md)、[examples/README.md](../examples/README.md) 和 README 第七节。
-3. 改插件协议/配置要改 [plugin.md](plugin.md) 和 README 第十二节；测试环境旧说明只保留为历史，不回填成“现在”。
-4. 改认证、CSRF、代理相关代码要更新 `tests/smoke_test.py` 的断言并重跑：
-   - `.\.venv\Scripts\python.exe tests\smoke_test.py`（当前基线 419 项）
-   - `.\.venv\Scripts\python.exe tests\test_oobe.py`（首次安装向导当前基线 15 项）
-   - `.\.venv\Scripts\python.exe tests\test_i18n.py`（语言文件 / 品牌覆盖当前基线 5 项）
-   - `.\.venv\Scripts\python.exe tests\test_frontend_config.py`（`frontend.json` 当前基线 7 项）
-   - `.\.venv\Scripts\python.exe tests\test_sqlite_tuning.py`（SQLite 优化当前基线 3 项）
-   - `.\.venv\Scripts\python.exe tests\test_env_editor.py`（后台 `.env` 编辑器当前基线 6 项）
-   - `.\.venv\Scripts\python.exe tools\security_scan.py`（当前基线 34 项）
-5. 日期不同的审查/测试结论不要混写；旧记录注明“当时”，当前结论放在最新章节。
+| 文档 | 内容 |
+| --- | --- |
+| [CONTRIBUTING.md](../CONTRIBUTING.md) | 开发环境、代码结构、测试命令、提交约定 |
+| [SECURITY.md](../SECURITY.md) | 安全漏洞私下报告方式 |
+| [examples/README.md](../examples/README.md) | 可运行的 OAuth 迷你论坛示例及其配置方法 |
+| [mc-plugins/README.md](../mc-plugins/README.md) | 配套 MC 插件目录与构建入口 |
+
+项目使用 Python 3.10+、Flask 和 SQLite；`src/npwl/` 是应用包，`mc-plugins/whitelist/` 是 Java 21 Gradle 插件。

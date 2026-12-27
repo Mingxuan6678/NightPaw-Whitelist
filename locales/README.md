@@ -25,8 +25,8 @@
     "support_email": "support@example.com"
   },
   "mascot": {
-    "image": "/static/images/welcome-cat.png",
-    "alt": "Layson_Q"
+    "image": "/static/images/your-mascot.png",
+    "alt": "你的吉祥物"
   },
   "rules_updated": "2026-10-26",
   "nav": [
