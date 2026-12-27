@@ -41,7 +41,7 @@
 |---|---|
 | `server` | `name`（站名）、`name_en`（英文副标，可空）、`description`（首页标语，可空）、`logo`、`language`（语言文件名，不含 `.json`） |
 | `links` | `site_home` / `wiki` / `appeal`、首页三入口的 `community` / `docs` / `support_email`（为空时入口显示“还没配置”，邮箱为空时回退 `FROM_EMAIL`） |
-| `mascot`（可选） | 首页 Banner 的吉祥物：`image` 是图片路径/URL，`alt` 是替代文字。**省略、设为 `null` 或把 `image` 留空 = 不显示吉祥物**；不写时用内置 `welcome-cat.png`。 |
+| `mascot`（可选） | 首页 Banner 的吉祥物：`image` 是图片路径/URL，`alt` 是替代文字。**默认不显示；省略、设为 `null` 或把 `image` 留空都不显示**。只有显式配置了非空 `image` 才出现。 |
 | `rules_updated` | `/rules` 顶部的最后更新日期 |
 | `nav` | 导航栏，按显示顺序写 `label` + `href`；详见下方 |
 

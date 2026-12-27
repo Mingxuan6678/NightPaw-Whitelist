@@ -56,6 +56,7 @@ pip-*
 htmlcov/
 .tox/
 .nox/
+frontend.json
 
 # ---------------------------------------------------------------------------
 # Java / Gradle 插件构建产物（gradle wrapper jar 要保留）

@@ -5,10 +5,11 @@
   - 这个脚本查的是**线上站点实际行为**（部署后用，从外网打你的域名）
 
 用法：
-    python tools/prod_check.py
     python tools/prod_check.py --base https://account.example.com
-    python tools/prod_check.py --key 你的PLUGIN_API_KEY
-    python tools/prod_check.py --no-plugin        # 没启用插件接口时跳过那几项
+    python tools/prod_check.py --base https://account.example.com --no-plugin
+    python tools/prod_check.py --base https://account.example.com --key 你的PLUGIN_API_KEY
+
+--base 必须显式填写，脚本不设默认值，避免误打自己的生产站点。
 
 退出码：0 = 全部通过；1 = 有失败项。
 """
@@ -23,13 +24,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 parser = argparse.ArgumentParser()
-parser.add_argument('--base', default='https://account.example.com')
+parser.add_argument('--base', required=True, help='要检查的站点根地址，例如 https://account.example.com')
 parser.add_argument('--key', default='', help='PLUGIN_API_KEY，不填则从 .env 读')
 parser.add_argument('--no-plugin', action='store_true', help='跳过 MC 插件接口检查')
 parser.add_argument('--timeout', type=float, default=25.0)
 args = parser.parse_args()
 
 BASE = args.base.rstrip('/')
+if not BASE.startswith(('https://', 'http://')):
+    parser.error('--base 必须以 https:// 或 http:// 开头，例如 https://account.example.com')
 KEY = args.key.strip()
 if not KEY:
     env_file = ROOT / '.env'

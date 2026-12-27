@@ -305,7 +305,7 @@ grep AUDIT /www/wwwroot/whitelist-app/logs/app.log | tail -3
 grep 'CSRF 校验失败' /www/wwwroot/whitelist-app/logs/app.log | tail -3   # 正常应为空
 
 # 4) 线上自检
-.venv/bin/python tools/prod_check.py https://account.example.com
+.venv/bin/python tools/prod_check.py --base https://account.example.com
 ```
 
 浏览器真人流程：

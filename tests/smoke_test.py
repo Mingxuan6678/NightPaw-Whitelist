@@ -1481,7 +1481,9 @@ check('后台首页换成了仪表盘（有统计卡）', 'wh-stat' in admin_hom
 check('仪表盘显示白名单条目', '白名单条目' in admin_home)
 check('仪表盘显示插件状态', '插件状态' in admin_home)
 check('仪表盘显示最近注册', '最近注册' in admin_home)
-check('后台导航中文化', '用户管理' in admin_home and '插件在线' in admin_home)
+check('后台新侧栏导航完整', all(x in admin_home for x in (
+    '总览', '账号管理', 'OAuth 应用管理', '高级设置', '插件心跳', '验证码管理', '令牌管理',
+    'FRONTEND 设置', '.ENV设置（实验性）')))
 check('后台品牌名跟随 frontend.json', application.t('admin.brand_title') in admin_home)
 check('后台 CSS 和 JS 都被引用', 'css/admin.css' in admin_home and 'js/admin.js' in admin_home)
 
@@ -1494,6 +1496,21 @@ check('角色列显示中文', '普通玩家' in user_list)
 check('删除按钮改成 data-confirm（确认框不再被 CSP 拦掉）', 'data-confirm=' in user_list)
 check('删除按钮里没有内联 onclick', 'faHelpers.safeConfirm' not in user_list)
 check('批量操作改成 data-model-action', 'data-model-action=' in user_list)
+
+resp = client.get('/admin/envsettings/')
+env_page = text_of(resp)
+check('ENV 设置页能打开', resp.status_code == 200 and '.ENV 设置' in env_page, resp.status_code)
+check('ENV 编辑页有文本框、掩码说明和 .env.example 示例',
+      'name="content"' in env_page and '********' in env_page and '查看 .env.example 示例模板' in env_page)
+check('未由 start 脚本托管时提示手动重启', '未托管，需手动重启' in env_page)
+
+resp = client.get('/admin/frontendsettings/')
+frontend_page = text_of(resp)
+check('FRONTEND 设置页能打开且带 JSON 编辑器',
+      resp.status_code == 200 and 'id="frontend-content"' in frontend_page
+      and '查看 frontend.example.json 示例模板' in frontend_page, resp.status_code)
+check('FRONTEND 设置页带字段说明和重启提示',
+      '字段速查' in frontend_page and '未托管，需手动重启' in frontend_page)
 
 resp = client.get('/admin/emailverification/')
 check('验证码页是只读列表（没有新建按钮）',
@@ -2029,7 +2046,7 @@ check('页面上有新建表单', '新建应用' in oauth_admin and 'name="redir
 check('页面列出了接入地址', '/oauth/authorize' in oauth_admin and '/oauth/token' in oauth_admin)
 check('权限范围可以勾选', 'name="scopes"' in oauth_admin and 'minecraft' in oauth_admin)
 check('有公开客户端（PKCE）选项', 'name="public_client"' in oauth_admin)
-check('后台导航里有这个入口', '第三方应用' in text_of(client.get('/admin/')))
+check('后台导航里有这个入口', 'OAuth 应用管理' in text_of(client.get('/admin/')))
 check('仪表盘的 OAuth 卡片指向新页面', '/admin/oauthapps' in text_of(client.get('/admin/')))
 
 # --- 建一个保密客户端 ---

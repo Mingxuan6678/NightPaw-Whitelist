@@ -45,10 +45,9 @@ def _builtin_defaults():
             'language': info.get('language') or DEFAULT_LANGUAGE,
         },
         'links': links,
-        'mascot': {
-            'image': '/static/images/welcome-cat.png',
-            'alt': 'Layson_Q',
-        },
+        # 吉祥物是纯可选项：没配置 / 删掉 mascot / image 留空都不显示。
+        # 默认不再自动加载欢迎猫，避免服主没填却突然出现一个陌生吉祥物。
+        'mascot': {'image': '', 'alt': ''},
         'rules_updated': DEFAULT_RULES_UPDATED,
         'nav': [
             {'label': '首页', 'href': '{site_home}'},
@@ -68,6 +67,40 @@ def _builtin_defaults():
 def default_frontend_config():
     """返回一份完整的内置默认前端配置（OOBE 生成新文件时用）。"""
     return _builtin_defaults()
+
+
+class FrontendConfigError(ValueError):
+    """后台编辑 frontend.json 时发现的语法/字段错误。"""
+
+
+def validate_frontend_text(text):
+    """严格校验后台提交的 frontend.json（不允许带 warning 的半坏配置）。
+
+    返回 (原始对象, 规范化后的实际生效配置)。只校验，不写盘。
+    """
+    try:
+        raw = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise FrontendConfigError(
+            f'JSON 格式错误：第 {exc.lineno} 行第 {exc.colno} 列，{exc.msg}'
+        ) from exc
+    except TypeError as exc:
+        raise FrontendConfigError('内容必须是 JSON 文本。') from exc
+    if not isinstance(raw, dict):
+        raise FrontendConfigError('frontend.json 顶层必须是 JSON 对象（大括号包裹）。')
+    defaults = _builtin_defaults()
+    warnings = []
+    merged = _merge(defaults, raw)
+    _normalise(merged, defaults, warnings)
+    if warnings:
+        raise FrontendConfigError('字段校验失败：' + '；'.join(warnings))
+    return raw, _normalise(merged, defaults, [])
+
+
+def format_frontend_text(text):
+    """校验并输出格式统一的 frontend.json 文本（UTF-8，2 空格缩进）。"""
+    raw, _normalised = validate_frontend_text(text)
+    return json.dumps(raw, ensure_ascii=False, indent=2) + '\n'
 
 
 def _merge(base, override):

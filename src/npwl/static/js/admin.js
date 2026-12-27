@@ -75,4 +75,59 @@
             }
         }
     }, true);
+
+    // ---------------- 侧栏折叠 / 手机抽屉 ----------------
+    var app = document.getElementById('adm-app');
+    var collapse = document.getElementById('adm-side-toggle');
+    var mobileToggle = document.getElementById('adm-mobile-toggle');
+    var backdrop = document.getElementById('adm-backdrop');
+    var storageKey = 'npwl-admin-sidebar-collapsed';
+
+    if (app && collapse) {
+        try {
+            if (window.innerWidth > 900 && window.localStorage.getItem(storageKey) === '1') {
+                app.classList.add('is-collapsed');
+            }
+        } catch (error) { /* 隐私模式下 localStorage 不可用，忽略即可 */ }
+
+        collapse.addEventListener('click', function () {
+            if (window.innerWidth <= 900) {
+                app.classList.remove('is-mobile-open');
+                return;
+            }
+            var collapsed = app.classList.toggle('is-collapsed');
+            collapse.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            collapse.setAttribute('aria-label', collapsed ? '展开侧栏' : '折叠侧栏');
+            try { window.localStorage.setItem(storageKey, collapsed ? '1' : '0'); } catch (error) { }
+        });
+    }
+
+    function setMobileOpen(open) {
+        if (!app) { return; }
+        app.classList.toggle('is-mobile-open', open);
+        if (mobileToggle) {
+            mobileToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+    }
+
+    if (mobileToggle) {
+        mobileToggle.addEventListener('click', function () {
+            setMobileOpen(!app.classList.contains('is-mobile-open'));
+        });
+    }
+    if (backdrop) {
+        backdrop.addEventListener('click', function () { setMobileOpen(false); });
+    }
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') { setMobileOpen(false); }
+    });
+
+    // ---------------- .env 保存后的自动刷新 ----------------
+    var reloadNotice = document.querySelector('[data-auto-reload]');
+    if (reloadNotice) {
+        var delay = parseInt(reloadNotice.getAttribute('data-auto-reload'), 10);
+        if (!isNaN(delay) && delay >= 1000) {
+            window.setTimeout(function () { window.location.reload(); }, delay);
+        }
+    }
 }());

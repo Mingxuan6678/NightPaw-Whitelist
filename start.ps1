@@ -45,6 +45,7 @@ if ($Dev) {
 $env:WSGI_HOST = $BindAddress
 $env:WSGI_PORT = [string]$Port
 $env:WSGI_THREADS = [string]$Threads
+$env:NPWL_SUPERVISED = '1'
 
 Write-Host "NPWL 正在启动（waitress 单进程 / $Threads 线程）" -ForegroundColor Cyan
 Write-Host "  监听：http://${BindAddress}:${Port}"
@@ -59,5 +60,14 @@ if (-not (Test-Path -LiteralPath (Join-Path $Root '.env'))) {
 Write-Host '  按 Ctrl+C 停止。' -ForegroundColor DarkGray
 Write-Host ''
 
-& $VenvPy (Join-Path $Root 'wsgi.py')
-exit $LASTEXITCODE
+while ($true) {
+    & $VenvPy (Join-Path $Root 'wsgi.py')
+    $exitCode = $LASTEXITCODE
+    if ($exitCode -eq 75) {
+        Write-Host ''
+        Write-Host '检测到 .env 保存后的重启请求，1 秒后重新启动...' -ForegroundColor Cyan
+        Start-Sleep -Seconds 1
+        continue
+    }
+    exit $exitCode
+}

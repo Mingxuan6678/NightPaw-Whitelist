@@ -1,0 +1,123 @@
+{
+  "meta": {
+    "language_name": "English (US)"
+  },
+  "brand": {
+    "name": "Fallen Leaves",
+    "name_en": "FallenLeaves",
+    "tagline": "Whitelist Self-Service System",
+    "subtitle": "Account Management",
+    "network_name": "{brand_en} Network™ Account",
+    "starlight_name": "{site_name} 🌟Starlight Codex",
+    "signature": "{site_name} Team · Layson",
+    "home_aria": "{site_name} {site_name_en}, back to account home"
+  },
+  "links": {
+    "site_home": "https://example.com",
+    "wiki": "https://example.com/wiki",
+    "appeal": "https://example.com/appeal"
+  },
+  "a11y": {
+    "skip_to_main": "Skip to main content"
+  },
+  "nav": {
+    "aria": "Site navigation",
+    "home": "Home",
+    "announcements": "Announcements",
+    "account": "Account",
+    "wiki": "Starlight Codex",
+    "logout": "Log out"
+  },
+  "footer": {
+    "terms_aria": "Terms and agreements",
+    "eula": "Minecraft End User License Agreement",
+    "microsoft": "Microsoft Services Agreement",
+    "cloudflare": "Cloudflare Terms of Use",
+    "rules": "Player Rules and Privacy Notice"
+  },
+  "legal": {
+    "rules_link": "{site_name} Player Rules and Privacy Notice"
+  },
+  "home": {
+    "page_title": "My Account",
+    "welcome": "Welcome back, {username}.",
+    "unbound_warning": "Your account is not bound to any Minecraft ID yet. Bind one to join and access the {site_name} Minecraft servers and related services.",
+    "bind_now": "Bind now →",
+    "bound_lede_prefix": "Bound ",
+    "bound_lede_suffix": " Minecraft IDs, whitelist synced automatically.",
+    "continue": "Continue exploring",
+    "ban_title": "Account temporarily restricted",
+    "ban_p1": "Our service team found that a Minecraft ID under this {brand_en} Network™ Account appears to have violated the {site_name} Player Rules on the {brand_en} 🌟Starlight™ server.",
+    "ban_p2": "Your account has been temporarily restricted:",
+    "ban_li_mc": "You cannot change the Minecraft IDs bound to this account for now (including unbinding or editing);",
+    "ban_li_server": "None of the Minecraft IDs under this account can join the server until the restriction is lifted or the season ends;",
+    "ban_li_ip": "Your IP may have been temporarily blocked from the server.",
+    "ban_p3": "This is not an official ban notice — our service team can make mistakes too, and we apologize if that is the case.",
+    "ban_appeal_prefix": "To appeal, please visit",
+    "ban_wiki_label": "{site_name} 🌟Starlight Codex",
+    "ban_appeal_suffix": " and log in with this account to view the details, or check the email from our service team.",
+    "entry_community_title": "Join the community",
+    "entry_community_desc": "Chat with people who play on {site_name}",
+    "entry_community_empty": "The admin hasn't set up a community link yet",
+    "entry_docs_title": "View documentation",
+    "entry_docs_desc": "Everything you need is in there",
+    "entry_docs_empty": "The admin hasn't set up a docs link yet",
+    "entry_ticket_title": "Send an email ticket",
+    "entry_ticket_desc": "Email us if you can't reach the admin",
+    "feedback_subject": "{site_name} feedback",
+    "aside_note": "You'll need to reconnect to the server for changes to take effect. If you run into trouble, open an email ticket from this page.",
+    "mc_desc": "Start your adventure here. Click \"Edit\" at the end of a row to change an ID, or save with an empty value to unbind it.",
+    "id_warning": "Warning: do not bind an ID for a friend or a stranger. Minecraft IDs here are tied to your account, and any rule-breaking by that ID on the server counts against you. You'll need to reconnect for changes to take effect.",
+    "login_section_title": "Sign-in methods",
+    "login_section_desc": "After linking a Microsoft account, you can sign in with Microsoft directly. This does not affect your current password sign-in.",
+    "apps_section_title": "Authorized apps",
+    "apps_section_desc": "Manage the third-party platforms and events linked to your account. Apps in this list can access information such as your bound Minecraft IDs, and you can revoke access here at any time. Each app appears once, showing its most recent authorization time."
+  },
+  "auth": {
+    "login": {
+      "page_title": "Sign in · {site_name}",
+      "hero": "Continue your adventure.",
+      "lede": "Sign in to {network}",
+      "agree_prefix": "By signing in, you agree to our"
+    },
+    "register": {
+      "page_title": "Sign up · {site_name}",
+      "hero": "Set sail",
+      "lede": "Sign up for {network} to access all the services we provide.",
+      "agree_prefix": "By signing up, you agree to our"
+    },
+    "forgot_password": {
+      "page_title": "Reset password · {site_name}"
+    },
+    "find_username": {
+      "page_title": "Recover username · {site_name}"
+    },
+    "complete_signup": {
+      "page_title": "Complete your account · {site_name}"
+    },
+    "oauth_error": {
+      "page_title": "Authorization failed · {site_name}"
+    }
+  },
+  "rules": {
+    "page_title": "Player Rules and Privacy Notice · {site_name}",
+    "eyebrow": "Player Rules and Privacy Notice",
+    "title": "{site_name} Player Rules and Privacy Notice",
+    "lede": "This page covers both the Player Code of Conduct and the Personal Information Collection Notice. Last updated: {updated}",
+    "scope_p1": "The account system for the {site_name} MC server (the \"Server\") is provided by the site hosting this page. Registering an account, binding Minecraft IDs, and signing in with third-party apps all count as using the Server's services, and are subject to this notice as well as the upstream agreements listed below:"
+  },
+  "admin": {
+    "app_name": "{site_name} · Admin",
+    "brand_title": "{site_name} · Admin",
+    "oauth_name_placeholder": "Shown on the authorization page players see, e.g. \"{site_name} Player Forum\""
+  },
+  "email": {
+    "verification_subject": "{site_name} - Email verification code",
+    "verification_body": "\nYour verification code: {code}\n\nNote that this code expires in {minutes} minutes, so don't come complaining once it's expired.\n\nIf this wasn't you... just ignore it.\n\n— {signature}\n\n    ",
+    "username_subject": "{site_name}: Your username",
+    "username_body": "  \n        Hey {username}:\n\n        Looking for your username? Here it is: {username}\n\n        If this wasn't you, just ignore it.\n\n        — {signature}\n        "
+  },
+  "log": {
+    "opening": "{site_name} is now open"
+  }
+}

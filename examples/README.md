@@ -32,9 +32,8 @@ $env:DEMO_SCOPE = 'profile minecraft'
 主站 `.env` 要配好 Turnstile（本地真密钥的域名白名单包含 `localhost`）；只做本机自动化测试时，
 才临时用 `TURNSTILE_DISABLED=true`。不要把这个开关带到线上。
 
-`demo_client.py` 代码里其实还留着一个默认 `client_id` 和 `http://localhost:5000/callback` 的默认回调，
-但**新库/别人的部署不会自动有那条应用记录**，默认回调端口也和示例的 8080 对不上。
-所以实际跑本地示例时以上面的环境变量为准，不要指望省略配置就能跑。
+示例代码**不内置 client_id、不内置生产域名**。`WHITELIST_BASE` 和 `DEMO_CLIENT_ID` 都必须由环境变量提供；
+漏设时示例会直接报错提示，不会悄悄去请求任何线上站点。默认回调已改为与示例一致的 `http://localhost:8080/callback`。
 
 > ### ⚠️ 别用 PyCharm 的 "Flask server" 运行配置启动示例
 >
@@ -85,14 +84,14 @@ $env:DEMO_SCOPE = 'profile minecraft'
 
 ## 这个示例的 client_id 不是自动创建的
 
-旧版文档说“已经帮你登记好了”，但**应用记录只存在于作者当时那个数据库**，部署包不会带 `instance/users.db`，
-新库更不会自动建。以当前 `demo_client.py` 代码为例，它内置的默认值是：
+**应用记录只存在于你自己的数据库**，部署包不会带 `instance/users.db`，新库也不会自动建。
+当前 `demo_client.py` 不提供生产 `client_id` 或默认站点地址：
 
 | 项 | 代码默认值 | 说明 |
 |---|---|---|
-| `DEMO_CLIENT_ID` | `your-client-id` | 你的库里基本不会有这一条；请在后台新建，或设置成已存在的记录 |
-| `DEMO_REDIRECT_URI` | `http://localhost:5000/callback` | 与示例监听端口 8080 不一致，本地运行务必覆盖为 `http://localhost:8080/callback` |
-| `WHITELIST_BASE` | `https://account.example.com` | 本地联调要改成 `http://localhost:5000` |
+| `DEMO_CLIENT_ID` | 空（必填） | 请在后台上面的新建步骤创建应用后复制过来 |
+| `DEMO_REDIRECT_URI` | `http://localhost:8080/callback` | 需与你在后台登记的一字不差 |
+| `WHITELIST_BASE` | 空（必填） | 本地示例填 `http://localhost:5000`，线上填你自己的站点地址 |
 
 用后台创建并设置环境变量后就能跑。用完想删掉它：
 
@@ -112,11 +111,11 @@ $env:DEMO_SCOPE = 'profile minecraft'
 
 | 变量 | 默认值 | 说明 |
 |---|---|---|
-| `DEMO_CLIENT_ID` | `your-client-id` | 代码里的示例值；新库不会自动登记它，本地请换成自己在后台建的应用 |
+| `DEMO_CLIENT_ID` | 空（必填） | 本地请换成自己在后台建的应用的 client_id |
 | `DEMO_CLIENT_SECRET` | 空 | 保密客户端填这个；留空就是公开客户端（走 PKCE） |
-| `DEMO_REDIRECT_URI` | `http://localhost:5000/callback` | **必须覆盖**成和登记的一字不差；配示例的 8080 端口时写 `http://localhost:8080/callback` |
+| `DEMO_REDIRECT_URI` | `http://localhost:8080/callback` | 必须和后台登记的一字不差 |
 | `DEMO_SCOPE` | `profile minecraft` | 空格分隔，想要邮箱就加 `email` |
-| `WHITELIST_BASE` | `https://account.example.com` | 落叶飘零的地址；本地联调要覆盖为 `http://localhost:5000`，线上换成你的域名 |
+| `WHITELIST_BASE` | 空（必填） | 账号站地址；本地示例填 `http://localhost:5000`，线上换成你的域名 |
 | `DEMO_SECRET_KEY` | 每次随机 | 示例站自己的 session 密钥 |
 
 比如要看邮箱：
@@ -145,7 +144,7 @@ $env:DEMO_SCOPE='profile email minecraft'
 $env:DEMO_CLIENT_ID='刚才的client_id'
 $env:DEMO_CLIENT_SECRET='刚才的client_secret'
 $env:DEMO_REDIRECT_URI='https://bbs.example.com/oauth/callback'
-$env:WHITELIST_BASE='https://你的落叶飘零域名'
+$env:WHITELIST_BASE='https://account.example.com'
 .\.venv\Scripts\python.exe examples\demo_client.py
 ```
 

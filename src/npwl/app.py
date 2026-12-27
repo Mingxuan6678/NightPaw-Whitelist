@@ -35,6 +35,7 @@ import base64
 import hashlib
 import hmac
 import ipaddress
+import json
 import secrets
 import logging
 from logging.handlers import TimedRotatingFileHandler
@@ -75,7 +76,25 @@ from npwl.oauth_server import (
 from npwl.microsoft_auth import _finish_pending_ms_bind, init_microsoft_auth
 from npwl.plugin_api import _plugin_api_enabled, _whitelist_snapshot, init_plugin_api
 from npwl.i18n import load_locale, t
-from npwl.frontend_config import load_frontend_config, nav_for_request
+from npwl.frontend_config import (
+    FRONTEND_CONFIG_PATH,
+    FrontendConfigError,
+    format_frontend_text,
+    load_frontend_config,
+    nav_for_request,
+)
+from npwl.env_editor import (
+    EnvEditError,
+    backup_file,
+    backup_env_file,
+    changed_keys,
+    deprecated_frontend_keys,
+    mask_env_text,
+    merge_env_submission,
+    normalize_newlines,
+    read_env_file,
+    write_env_file,
+)
 from npwl.sqlite_support import (
     configure_sqlite,
     sqlite_engine_options,
@@ -242,6 +261,29 @@ def client_ip():
         return request.remote_addr or 'unknown'
     except RuntimeError:
         return '-'
+
+def _schedule_supervised_restart(delay=2.0):
+    """保存 .env 后由 start.ps1 / start.sh 的托管循环重启进程。
+
+    只有检测到 NPWL_SUPERVISED=1 时才退出；退出码 75 是约定的“请重启我”。
+    延迟两秒让当前响应走完，避免请求方看到连接被重置。
+    """
+    if os.environ.get('NPWL_SUPERVISED') != '1':
+        return False
+    import threading
+
+    def _leave_for_supervisor():
+        try:
+            sys.stdout.flush()
+            sys.stderr.flush()
+        except Exception:
+            pass
+        os._exit(75)
+
+    timer = threading.Timer(delay, _leave_for_supervisor)
+    timer.daemon = True
+    timer.start()
+    return True
 
 # 每种事件配几句吐槽，随机挑一句追加在日志末尾。
 # 注意：前面的 "AUDIT 事件名 | key=value ..." 是稳定格式，用来 grep；
@@ -2390,6 +2432,163 @@ if ENABLE_ADMIN:
                     return self.inaccessible_callback('index')
                 return self.render('admin/index.html', stats=_admin_dashboard_stats())
 
+        # ---------------- 后台：.env 编辑器（实验性） ----------------
+        class EnvSettingsAdminView(AdminAccessMixin, BaseView):
+            """仅管理员可用：编辑根目录 .env；敏感值掩码显示，保存时原样保留未改动的密钥。"""
+
+            @expose('/', methods=['GET', 'POST'])
+            def index(self):
+                if not self.is_accessible():
+                    return self.inaccessible_callback('index')
+
+                error = None
+                info = ''
+                saved = False
+                restarting = False
+                original = ''
+                content = ''
+                exists = os.path.exists(env_path)
+                try:
+                    example_content = read_env_file(os.path.join(BASE_DIR, '.env.example'))
+                except EnvEditError:
+                    example_content = ''
+                try:
+                    original = read_env_file(env_path)
+                except EnvEditError as exc:
+                    error = str(exc)
+
+                if request.method == 'POST' and not error:
+                    submitted = request.form.get('content', '')
+                    try:
+                        merged = merge_env_submission(original, submitted)
+                        if normalize_newlines(original) == merged:
+                            info = '没有改动，未写入文件。'
+                        else:
+                            keys = changed_keys(original, merged)
+                            backup_env_file(env_path, os.path.join(BASE_DIR, 'instance', 'env-backups'))
+                            write_env_file(env_path, merged)
+                            saved = True
+                            audit('修改 .env', user=session.get('username'),
+                                  keys=','.join(keys) if keys else '(仅注释/格式)',
+                                  ip=client_ip())
+                            if keys:
+                                restarting = _schedule_supervised_restart()
+                                if restarting:
+                                    info = '已保存。检测到由 start 脚本托管，服务将在约 2 秒后自动重启，本页稍后自动刷新。'
+                                else:
+                                    info = '已保存。配置需要重启服务后生效；当前不是由 start 脚本启动，无法自动重启，请手动重启。'
+                            else:
+                                info = '已保存（仅注释或空行变化，无需重启）。'
+                        content = mask_env_text(merged)
+                        exists = os.path.exists(env_path)
+                    except EnvEditError as exc:
+                        error = str(exc)
+                        content = submitted
+                    except OSError as exc:
+                        log.warning('后台保存 .env 失败: %s', exc)
+                        error = '写入 .env 失败，请检查项目目录写权限、磁盘空间或文件是否被占用。'
+                        content = submitted
+                elif request.method == 'GET':
+                    content = mask_env_text(original)
+                deprecated_present = deprecated_frontend_keys(content)
+
+                return self.render(
+                    'admin/env_settings.html',
+                    content=content,
+                    error=error,
+                    info=info,
+                    saved=saved,
+                    restarting=restarting,
+                    env_exists=exists,
+                    supervised=os.environ.get('NPWL_SUPERVISED') == '1',
+                    example_content=example_content,
+                    deprecated_present=deprecated_present,
+                )
+
+        # ---------------- 后台：frontend.json 编辑器 ----------------
+        class FrontendSettingsAdminView(AdminAccessMixin, BaseView):
+            """编辑前端专用配置 frontend.json；保存前严格校验 JSON 与字段。"""
+
+            @expose('/', methods=['GET', 'POST'])
+            def index(self):
+                if not self.is_accessible():
+                    return self.inaccessible_callback('index')
+
+                error = None
+                info = ''
+                saved = False
+                restarting = False
+                exists = FRONTEND_CONFIG_PATH.exists()
+                try:
+                    original = read_env_file(FRONTEND_CONFIG_PATH)
+                except EnvEditError:
+                    original = ''
+                    error = '现有 frontend.json 不是 UTF-8 文本，无法在后台编辑。'
+
+                content = original
+                try:
+                    example_content = read_env_file(os.path.join(BASE_DIR, 'frontend.example.json'))
+                except EnvEditError:
+                    example_content = ''
+                if not exists and not content:
+                    from npwl.frontend_config import default_frontend_config
+                    content = json.dumps(default_frontend_config(), ensure_ascii=False, indent=2) + '\n'
+
+                if request.method == 'POST' and not error:
+                    submitted = request.form.get('content', '')
+                    try:
+                        formatted = format_frontend_text(submitted)
+                        try:
+                            old_raw = json.loads(original) if original.strip() else {}
+                        except ValueError:
+                            old_raw = None
+                        new_raw = json.loads(formatted)
+                        changed = old_raw != new_raw
+
+                        if normalize_newlines(original) == formatted:
+                            info = '没有改动，未写入文件。'
+                        else:
+                            backup_file(
+                                FRONTEND_CONFIG_PATH,
+                                os.path.join(BASE_DIR, 'instance', 'config-backups'),
+                                prefix='frontend.json',
+                            )
+                            write_env_file(FRONTEND_CONFIG_PATH, formatted)
+                            saved = True
+                            audit('修改 frontend.json', user=session.get('username'),
+                                  changed='是' if changed else '(仅格式)', ip=client_ip())
+                            if changed:
+                                restarting = _schedule_supervised_restart()
+                                if restarting:
+                                    info = '已保存。检测到由 start 脚本托管，服务将在约 2 秒后自动重启，本页稍后自动刷新。'
+                                else:
+                                    info = '已保存。配置需要重启服务后生效；当前不是由 start 脚本启动，无法自动重启，请手动重启。'
+                            else:
+                                info = '已保存（仅 JSON 缩进/换行变化，无需重启）。'
+                        content = formatted
+                        exists = True
+                    except FrontendConfigError as exc:
+                        error = str(exc)
+                        content = submitted
+                    except OSError as exc:
+                        log.warning('后台保存 frontend.json 失败: %s', exc)
+                        error = '写入 frontend.json 失败，请检查项目目录写权限、磁盘空间或文件是否被占用。'
+                        content = submitted
+                elif request.method == 'GET':
+                    content = content
+
+                return self.render(
+                    'admin/frontend_settings.html',
+                    content=content,
+                    error=error,
+                    info=info,
+                    saved=saved,
+                    restarting=restarting,
+                    env_exists=exists,
+                    supervised=os.environ.get('NPWL_SUPERVISED') == '1',
+                    example_content=example_content,
+                )
+
         # ---------------- 初始化 ----------------
         admin = Admin(
             app,
@@ -2409,6 +2608,8 @@ if ENABLE_ADMIN:
         admin.add_view(OAuthAppsAdminView(name='第三方应用', endpoint='oauthapps'))
         admin.add_view(OAuthTokenAdminView(OAuthToken, db.session, name='已签发令牌'))
         admin.add_view(PluginHeartbeatAdminView(PluginHeartbeat, db.session, name='插件在线'))
+        admin.add_view(EnvSettingsAdminView(name='.ENV设置（实验性）', endpoint='envsettings'))
+        admin.add_view(FrontendSettingsAdminView(name='FRONTEND 设置', endpoint='frontendsettings'))
         log.debug("添加插件心跳视图成功")
 
         log.info("Flask-Admin 管理面板已启用，访问路径: /admin（后台重地，闲人免进）")

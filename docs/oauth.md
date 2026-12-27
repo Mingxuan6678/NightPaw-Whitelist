@@ -195,7 +195,7 @@ curl -s https://wly.example.com/oauth/userinfo \
   "preferred_username": "Layson",
   "name": "Layson",
   "scope": "profile email minecraft",
-  "email": "layson@example.com",
+  "email": "user@example.com",
   "email_verified": true,
   "mc_ids": ["layson", "layson2"]
 }

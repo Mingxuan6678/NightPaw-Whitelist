@@ -14,8 +14,8 @@
   },
   "links": {
     "site_home": "https://example.com",
-    "wiki": "https://example.com",
-    "appeal": "https://example.com"
+    "wiki": "https://example.com/wiki",
+    "appeal": "https://example.com/appeal"
   },
   "a11y": {
     "skip_to_main": "跳到主要内容"

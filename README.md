@@ -13,7 +13,7 @@
 - 双轨白名单：**插件模式（推荐，无需服务器开放端口）** / **MCSManager 模式（兼容）**
 - Microsoft 账号登录（OAuth 2.0 / OIDC 客户端，可选绑定已有账号）
 - 内置 **OAuth 2.0 授权服务器**（Authorization Code + 强制 PKCE S256），可给论坛、机器人等第三方应用做统一登录
-- 管理后台 `/admin`：用户搜索/筛选/导出/封禁/解封、验证码记录、OAuth 应用、令牌、插件心跳
+- 管理后台 `/admin`：全新左侧导航壳；用户搜索/筛选/导出/封禁/解封、验证码记录、OAuth 应用、令牌、插件心跳，并可在后台编辑 `.env` 与 `frontend.json`
 - 站名、Logo、导航、入口链接全部在根目录 [frontend.json](frontend.json)；全部页面文案在 [locales/](locales/)
 - 首次安装向导 OOBE：强制确认开源许可 → Token → 品牌 → 站点 → 邮箱 → 登录验证 → 写入配置
 - SQLite 默认 `WAL + synchronous=NORMAL + busy_timeout=15000ms`，改善并发登录时的写锁等待
@@ -53,6 +53,7 @@ MCSManager 模式下改为网站调用 MCSManager API 下发 `whitelist add/remo
 ├── requirements.txt           # 锁定版本的运行与测试依赖
 ├── .env.example               # 后端 / 密钥配置模板（复制为 .env）
 ├── frontend.json              # 前端配置：站名/描述/Logo/语言/导航/链接/吉祥物
+├── frontend.example.json      # 前端配置完整示例（后台「FRONTEND 设置」可查看）
 ├── locales/                   # 页面文案；README 说明字段、占位符和新增语言方法
 ├── src/npwl/
 │   ├── __init__.py
@@ -164,7 +165,7 @@ Linux/macOS 把 `.venv\Scripts\python.exe` 换成 `.venv/bin/python`。安装项
 - `server.name` / `name_en` / `description` / `logo` / `language`：站名、英文名、描述、Logo、语言；
 - `links`：`site_home` / `wiki` / `appeal` / `community` / `docs` / `support_email`；
 - `nav`：JSON 数组，元素 `label` + `href`；`href` 可用 `{site_home}` 等占位符。`nav: []` 或 `null` 隐藏导航；省略用默认导航；
-- `mascot`：`{"image": "...", "alt": "..."}`；`mascot: null` 或 `image` 留空不显示吉祥物；
+- `mascot`：可选的首页吉祥物，默认不显示；只有显式写 `{"image": "...", "alt": "..."}` 且 `image` 非空时才出现。省略、`mascot: null` 或 `image` 留空都会隐藏；
 - 旧 `.env` 的 `SITE_NAME`、`SITE_LOGO`、`COMMUNITY_URL`、`DOCS_URL`、`SITE_HOME_URL`、`WIKI_URL`、`RULES_UPDATED` 等前端键**不再读取**，请搬到 `frontend.json`。
 
 更细的页面文案在 `locales/zh-CN.json`；复制成 `locales/zh-TW.json` 后把 `frontend.json` 的 `server.language` 改成 `zh-TW` 即可。
@@ -211,6 +212,23 @@ busy_timeout=15000
 - `synchronous=NORMAL` 在 WAL 下是速度与持久性的常见折中：极端掉电最多丢最近事务，不会破坏数据库；要最严格可设 `FULL`。
 - 数据库放在 NFS/SMB 等网络盘上导致 WAL 不可用时，改回 `SQLITE_JOURNAL_MODE=DELETE`。
 
+## 管理后台
+
+登录管理员账号后访问 `/admin`。新版界面使用左侧 NPWL 侧栏（可折叠；窄屏变抽屉），包含总览、账号管理、OAuth 应用管理、插件心跳、验证码管理、令牌管理、FRONTEND 设置和 .ENV 设置。
+
+预览：[后台总览](docs/preview/admin-overview.png) · [.ENV 设置](docs/preview/admin-env.png) · [FRONTEND 设置](docs/preview/admin-frontend.png) · [账号管理](docs/preview/admin-users.png)
+
+**可视化配置（实验性）**
+
+- `/admin/envsettings/` 编辑根目录 `.env`：敏感键（`SECRET_KEY`、`SMTP_PASSWORD`、`API_KEY` 等）只回显 `********`；保持掩码不变即保留原值，清空即清除，替换即更新。保存前做逐行格式校验；旧 `.env` 以 0600 备份到 `instance/env-backups/`（最多 5 份）；日志只记录改动的键名，不记录值。**前端类的旧键（`SITE_NAME`、`SITE_LOGO`、`SITE_HOME_URL`、`WIKI_URL`、`COMMUNITY_URL`、`DOCS_URL`、`SUPPORT_EMAIL`、`RULES_UPDATED` 等）属于前端，不允许在 .env 保存，页面会提示去 FRONTEND 设置。**
+- `/admin/frontendsettings/` 编辑 `frontend.json`：保存前严格校验 JSON 和字段（例如导航项缺 `label`/`href` 会拒绝并指出错误），校验通过后统一 2 空格缩进；旧文件备份到 `instance/config-backups/`（最多 5 份）。
+- 两个编辑页都提供只读示例面板：ENV 页可展开查看 `.env.example`，FRONTEND 页可展开查看 `frontend.example.json`，方便对照字段复制修改，不需要离开后台。
+- 两个编辑器都只有已登录管理员可访问，POST 走全局 CSRF；普通用户访问会被送回登录页。
+- **自动重启**：通过 `start.ps1` / `start.sh` 启动时，服务由脚本托管。保存配置且值发生变化后，后台约 2 秒退出当前进程（退出码 75），启动脚本 1 秒后拉起新进程，浏览器约 4.5 秒后自动刷新。通过 systemd/Supervisor/裸 `waitress` 启动时没有该托管循环，页面会提示手动重启。
+- 修改 `SECRET_KEY` 会令所有会话失效（包括当前管理员，重启后需重新登录）；修改端口/数据库/邮件/验证等通常也必须重启。`frontend.json` 的普通前端修改同样需要重启。
+
+> 页面标题里的当前站点名仍来自 `frontend.json` 的 `server.name`，侧栏品牌固定为 NPWL。
+
 ## MC 插件
 
 插件源码在 [mc-plugins/whitelist/](mc-plugins/whitelist/)，构建方法见该目录 [README](mc-plugins/whitelist/README.md)：
@@ -233,12 +251,13 @@ cd mc-plugins\whitelist
 .\.venv\Scripts\python.exe tests\test_i18n.py
 .\.venv\Scripts\python.exe tests\test_frontend_config.py
 .\.venv\Scripts\python.exe tests\test_sqlite_tuning.py
+.\.venv\Scripts\python.exe tests\test_env_editor.py
 .\.venv\Scripts\python.exe tools\security_scan.py
 .\.venv\Scripts\python.exe tools\preflight.py
-.\.venv\Scripts\python.exe tools\prod_check.py https://你的域名
+.\.venv\Scripts\python.exe tools\prod_check.py --base https://你的域名
 ```
 
-当前基线：smoke **414/414**、OOBE **14**、i18n **5**、前端配置 **6**、SQLite **3**、安全体检 **34/34**、Gradle `clean build` 成功。
+当前基线：smoke **419/419**、OOBE **14**、i18n **5**、前端配置 **7**、SQLite **3**、.env 编辑器 **6**、安全体检 **34/34**、Gradle `clean build` 成功。
 
 Python 单元测试不需要真实邮箱、Turnstile 或真实用户数据库；`smoke_test.py` 使用临时数据库与测试日志。`preflight.py` / `prod_check.py` 是部署前和线上运行检查，需要真实配置。
 
@@ -249,7 +268,6 @@ Python 单元测试不需要真实邮箱、Turnstile 或真实用户数据库；
 - OAuth 接入：[docs/oauth.md](docs/oauth.md)、[examples/README.md](examples/README.md)
 - 部署与迁移：[docs/deploy-new-server.md](docs/deploy-new-server.md)
 - 文档索引：[docs/README.md](docs/README.md)
-- 安全审查记录：[docs/security-audit.md](docs/security-audit.md)
 
 常用配置：`SECRET_KEY`（≥32 位随机串）、`SMTP_*`、`TURNSTILE_*`、`PLUGIN_API_KEY` / `WHITELIST_MODE`、`TRUST_PROXY_HOPS`、`OAUTH_ISSUER`、`MS_*`、`ADMIN_USERNAME` / `ADMIN_PASSWORD` / `ADMIN_EMAIL`。不要提交 `.env`。
 
@@ -270,6 +288,6 @@ Python 单元测试不需要真实邮箱、Turnstile 或真实用户数据库；
 - **美术资源不在 Apache-2.0 范围内**：`src/npwl/static/images/`（`background.jpg`、`welcome-cat.png` 等）、`assets/`、`docs/preview/` 由 Lethric 保留所有权利（All Rights Reserved）。正式上线前请自行修改或替换为你拥有合法权利的素材。
 - `src/npwl/static/fonts/` 的 HarmonyOS Sans SC 字体适用目录内 `LICENSE.txt`（原样捆绑分发，保留声明）。
 - 第三方依赖与字体的许可声明见根目录 [NOTICE](NOTICE)，完整许可证原文在 [THIRD-PARTY-LICENSE/](THIRD-PARTY-LICENSE/)。
-- 文档和默认配置中的 `落叶飘零` / `example.com` 仅是原站点示例，二次部署请替换。
+- 文档和内置默认值中的 `落叶飘零` 仅是原站点示例；默认域名已统一为 `example.com` 占位，二次部署请在 `frontend.json` / `.env` 填自己的真实地址。
 
 贡献方式见 [CONTRIBUTING.md](CONTRIBUTING.md)；安全漏洞请按 [SECURITY.md](SECURITY.md) 私下报告，不要公开提交可用攻击细节。

@@ -9,18 +9,18 @@
   3. 支持"刷新令牌"（演示令牌轮换）和"退出登录"
 
 怎么跑：
-  1. 先启动落叶飘零本体（默认 5000 端口）：.venv\\Scripts\\python.exe app.py
-  2. 再启动这个示例：.venv\\Scripts\\python.exe examples\\demo_client.py
-  3. 浏览器打开 http://localhost:8080
+  1. 先在后台「OAuth 应用管理」新建应用，设置 DEMO_CLIENT_ID 和 WHITELIST_BASE（见下）
+  2. 启动 NPWL 本体（本地默认 5000 端口）：.venv\\Scripts\\python.exe -m npwl
+  3. 启动这个示例：.venv\\Scripts\\python.exe examples\\demo_client.py
+  4. 浏览器打开 http://localhost:8080
 
   注意：地址一律用 localhost，别用 127.0.0.1。
   Cloudflare Turnstile 的本地测试只认 localhost，用 IP 会被人机验证拦住。
 
 关于 client_id：
-  下面那个 DEFAULT_CLIENT_ID 是一个已经登记好的"公开客户端"，只能读 profile 和
-  minecraft，回调地址固定为 http://localhost:8080/callback。
-  如果你想用自己的配置，用环境变量覆盖即可：
-      DEMO_CLIENT_ID / DEMO_CLIENT_SECRET / DEMO_REDIRECT_URI / DEMO_SCOPE / WHITELIST_BASE
+  示例不内置任何生产 client_id 或生产域名，必须通过环境变量提供：
+      WHITELIST_BASE / DEMO_CLIENT_ID / DEMO_CLIENT_SECRET / DEMO_REDIRECT_URI / DEMO_SCOPE
+  本地默认回调是 http://localhost:8080/callback，请在新应用的登记里保持一致。
 
   注意：公开客户端没有 client_secret（因为前端藏不住），靠 PKCE 保证安全。
   如果你的应用是"服务端渲染的论坛"，应该用保密客户端（有 secret），
@@ -37,11 +37,16 @@ from flask import Flask, redirect, request, session
 
 # ---------------------------------------------------------------- 配置
 # 一律用 localhost：Cloudflare Turnstile 的本地测试只认 localhost，不认 127.0.0.1
-WHITELIST_BASE = os.environ.get('WHITELIST_BASE', 'https://account.example.com').rstrip('/')
-CLIENT_ID = os.environ.get('DEMO_CLIENT_ID', 'your-client-id')
+WHITELIST_BASE = os.environ.get('WHITELIST_BASE', '').rstrip('/')
+CLIENT_ID = os.environ.get('DEMO_CLIENT_ID', '')
 CLIENT_SECRET = os.environ.get('DEMO_CLIENT_SECRET', '')
-REDIRECT_URI = os.environ.get('DEMO_REDIRECT_URI', 'http://localhost:5000/callback')
+REDIRECT_URI = os.environ.get('DEMO_REDIRECT_URI', 'http://localhost:8080/callback')
 SCOPE = os.environ.get('DEMO_SCOPE', 'profile minecraft')
+
+if not WHITELIST_BASE:
+    raise SystemExit('缺少环境变量 WHITELIST_BASE。本地示例：WHITELIST_BASE=http://localhost:5000')
+if not CLIENT_ID:
+    raise SystemExit('缺少环境变量 DEMO_CLIENT_ID。请先在后台新建一个 OAuth 应用（公开客户端即可）。')
 
 app = Flask(__name__)
 # 这个示例和主站都跑在 localhost 上，cookie 是按域名共享的（不管端口），

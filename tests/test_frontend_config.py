@@ -9,7 +9,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 
-from npwl.frontend_config import load_frontend_config, nav_for_request  # noqa: E402
+from npwl.frontend_config import (  # noqa: E402
+    FrontendConfigError,
+    format_frontend_text,
+    load_frontend_config,
+    nav_for_request,
+    validate_frontend_text,
+)
 
 
 class FrontendConfigTests(unittest.TestCase):
@@ -18,8 +24,8 @@ class FrontendConfigTests(unittest.TestCase):
         self.assertEqual(cfg['warnings'], [])
         self.assertTrue(cfg['server']['name'])
         self.assertEqual(cfg['server']['language'], 'zh-CN')
-        self.assertEqual(cfg['mascot']['image'], '/static/images/welcome-cat.png')
-        self.assertEqual(cfg['mascot']['alt'], 'Layson_Q')
+        # 未配置 mascot 时默认隐藏，不自动套用欢迎猫
+        self.assertEqual(cfg['mascot'], {'image': '', 'alt': ''})
         self.assertGreaterEqual(len(cfg['nav']), 5)
         first = cfg['nav'][0]
         self.assertEqual(first['href'], cfg['links']['site_home'])
@@ -49,7 +55,7 @@ class FrontendConfigTests(unittest.TestCase):
             self.assertEqual(cfg['server']['name'], '星港')
             self.assertEqual(cfg['server']['language'], 'zh-CN')  # 没写 -> 默认
             self.assertEqual(cfg['links']['docs'], '')             # 默认里是空 -> 保留
-            self.assertEqual(cfg['mascot']['image'], '/static/images/welcome-cat.png')
+            self.assertEqual(cfg['mascot'], {'image': '', 'alt': ''})
             self.assertEqual(cfg['nav'][0]['href'], 'https://portal.example')
             self.assertEqual(cfg['nav'][1]['href'], 'https://chat.example')
             self.assertTrue(cfg['nav'][1]['new_tab'])
@@ -100,6 +106,10 @@ class FrontendConfigTests(unittest.TestCase):
             self.assertEqual(cfg['mascot'], {'image': '', 'alt': ''})
             self.assertEqual(cfg['nav'], [])
             self.assertEqual(cfg['warnings'], [])
+            # 不写 mascot 也不显示
+            p.write_text(json.dumps({'server': {'name': 'No Mascot'}}), encoding='utf-8')
+            cfg = load_frontend_config(p)
+            self.assertEqual(cfg['mascot'], {'image': '', 'alt': ''})
             p.write_text(json.dumps({
                 'mascot': {'image': '/static/images/other.png', 'alt': 'Other mascot'},
                 'nav': [{'label': 'Only', 'href': '/only'}],
@@ -115,6 +125,24 @@ class FrontendConfigTests(unittest.TestCase):
             p.write_text(json.dumps({'mascot': {'image': '  '}}), encoding='utf-8')
             cfg = load_frontend_config(p)
             self.assertEqual(cfg['mascot'], {'image': '', 'alt': ''})
+
+    def test_admin_validation_rejects_broken_json_and_bad_fields(self):
+        with self.assertRaises(FrontendConfigError):
+            validate_frontend_text('{not json')
+        with self.assertRaises(FrontendConfigError):
+            validate_frontend_text('["not", "an", "object"]')
+        with self.assertRaises(FrontendConfigError):
+            validate_frontend_text('{"server": {"name": "Okay"}, "nav": [{"label": "缺链接"}]}')
+        raw, cfg = validate_frontend_text('{"server": {"name": "星港"}, "nav": []}')
+        self.assertEqual(raw['server']['name'], '星港')
+        self.assertEqual(cfg['nav'], [])
+        formatted = format_frontend_text('{"server":{"name":"星港"}}')
+        self.assertEqual(json.loads(formatted)['server']['name'], '星港')
+        self.assertTrue(formatted.endswith('\n'))
+        example = (ROOT / 'frontend.example.json').read_text(encoding='utf-8')
+        _, example_cfg = validate_frontend_text(example)
+        self.assertTrue(example_cfg['mascot']['image'])
+        self.assertTrue(example_cfg['nav'])
 
 
 if __name__ == '__main__':

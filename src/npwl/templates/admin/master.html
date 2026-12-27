@@ -1,11 +1,9 @@
 {% extends 'admin/base.html' %}
+{% import 'admin/layout.html' as layout with context %}
 
 {#
-    后台的"皮"。Flask 的模板查找顺序是「项目 templates/ 优先，Flask-Admin 自带模板兜底」，
-    所以放一个同名 master.html 就能接管外观，不需要复制 Flask-Admin 那一整套模板。
-
-    注意：这里故意覆盖 master.html 而不是 base.html ——
-    master.html 自己也是 extends 'admin/base.html'，覆盖 base.html 会变成"继承自己"。
+    后台外壳：只覆盖 Flask-Admin 的 master.html（不是 base.html），
+    把原来的顶部导航换成左侧「NPWL」侧栏；各列表/编辑页继续复用 Flask-Admin 的表单与表格。
 #}
 
 {% block head_css %}
@@ -13,23 +11,91 @@
     <link href="{{ url_for('static', filename='css/admin.css') }}?v={{ config.STATIC_VERSION }}" rel="stylesheet">
 {% endblock %}
 
-{% block brand %}
-    <a class="navbar-brand wh-brand" href="{{ url_for('admin.index') }}">
-        {% if site_logo %}
-        <img class="wh-brand-logo-img" src="{{ site_logo }}" alt="">
-        {% else %}
-        <span class="wh-brand-emoji" aria-hidden="true">🍂</span>
-        {% endif %}
-        <span class="wh-brand-text">{{ t('admin.brand_title') }}</span>
-    </a>
-{% endblock %}
+{% block page_body %}
+{% set ep = request.endpoint or '' %}
+<div class="adm-app" id="adm-app">
+    <button type="button" class="adm-backdrop" id="adm-backdrop" aria-label="关闭菜单"></button>
 
-{% block menu_links %}
-    <ul class="nav navbar-nav navbar-right">
-        <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('index') }}" target="_blank" rel="noopener noreferrer">回主站 ↗</a>
-        </li>
-    </ul>
+    <aside class="adm-side" id="adm-side" aria-label="后台导航">
+        <div class="adm-side-top">
+            <a class="adm-brand" href="{{ url_for('admin.index') }}" aria-label="NPWL 管理后台总览">NPWL</a>
+            <button type="button" class="adm-side-toggle" id="adm-side-toggle"
+                    aria-label="折叠侧栏" aria-controls="adm-side" aria-expanded="true">‹</button>
+        </div>
+
+        <nav class="adm-nav" aria-label="管理功能">
+            <a class="adm-nav-link{% if ep == 'admin.index' %} is-active{% endif %}"
+               href="{{ url_for('admin.index') }}" data-short="总"
+               {% if ep == 'admin.index' %}aria-current="page"{% endif %}>
+                <span class="adm-nav-text">总览</span>
+            </a>
+            <a class="adm-nav-link{% if ep.startswith('user.') %} is-active{% endif %}"
+               href="{{ url_for('user.index_view') }}" data-short="账"
+               {% if ep.startswith('user.') %}aria-current="page"{% endif %}>
+                <span class="adm-nav-text">账号管理</span>
+            </a>
+            <a class="adm-nav-link{% if ep.startswith('oauthapps.') %} is-active{% endif %}"
+               href="{{ url_for('oauthapps.index') }}" data-short="O"
+               {% if ep.startswith('oauthapps.') %}aria-current="page"{% endif %}>
+                <span class="adm-nav-text">OAuth 应用管理</span>
+            </a>
+
+            <p class="adm-nav-section">高级设置</p>
+
+            <a class="adm-nav-link{% if ep.startswith('pluginheartbeat.') %} is-active{% endif %}"
+               href="{{ url_for('pluginheartbeat.index_view') }}" data-short="插"
+               {% if ep.startswith('pluginheartbeat.') %}aria-current="page"{% endif %}>
+                <span class="adm-nav-text">插件心跳</span>
+            </a>
+            <a class="adm-nav-link{% if ep.startswith('emailverification.') %} is-active{% endif %}"
+               href="{{ url_for('emailverification.index_view') }}" data-short="码"
+               {% if ep.startswith('emailverification.') %}aria-current="page"{% endif %}>
+                <span class="adm-nav-text">验证码管理</span>
+            </a>
+            <a class="adm-nav-link{% if ep.startswith('oauthtoken.') %} is-active{% endif %}"
+               href="{{ url_for('oauthtoken.index_view') }}" data-short="令"
+               {% if ep.startswith('oauthtoken.') %}aria-current="page"{% endif %}>
+                <span class="adm-nav-text">令牌管理</span>
+            </a>
+            <a class="adm-nav-link adm-nav-frontend{% if ep.startswith('frontendsettings.') %} is-active{% endif %}"
+               href="{{ url_for('frontendsettings.index') }}" data-short="FE"
+               {% if ep.startswith('frontendsettings.') %}aria-current="page"{% endif %}>
+                <span class="adm-nav-text">FRONTEND 设置</span>
+            </a>
+            <a class="adm-nav-link adm-nav-env{% if ep.startswith('envsettings.') %} is-active{% endif %}"
+               href="{{ url_for('envsettings.index') }}" data-short="ENV"
+               {% if ep.startswith('envsettings.') %}aria-current="page"{% endif %}>
+                <span class="adm-nav-text">.ENV设置（实验性）</span>
+            </a>
+        </nav>
+
+        <div class="adm-side-foot">
+            <a class="adm-side-ext" href="{{ url_for('index') }}" target="_blank" rel="noopener noreferrer">回主站 ↗</a>
+            <div class="adm-who">
+                <span class="adm-who-name">{{ session.get('username', '管理员') }}</span>
+                <form method="post" action="{{ url_for('logout') }}" class="adm-logout">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit">退出</button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <div class="adm-main">
+        <header class="adm-topbar">
+            <button type="button" class="adm-mobile-toggle" id="adm-mobile-toggle"
+                    aria-label="打开导航" aria-controls="adm-side" aria-expanded="false">☰</button>
+            <a class="adm-topbar-brand" href="{{ url_for('admin.index') }}">NPWL</a>
+            <a class="adm-topbar-link" href="{{ url_for('index') }}" target="_blank" rel="noopener noreferrer">主站 ↗</a>
+        </header>
+
+        <div class="adm-content">
+            {{ layout.messages() }}
+            {% set render_ctx = h.resolve_ctx() %}
+            {% block body %}{% endblock %}
+        </div>
+    </div>
+</div>
 {% endblock %}
 
 {% block tail %}

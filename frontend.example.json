@@ -1,0 +1,48 @@
+{
+  "server": {
+    "name": "我的服务器",
+    "name_en": "MyServer",
+    "description": "白名单自助系统",
+    "logo": "/static/images/my-logo.png",
+    "language": "zh-CN"
+  },
+  "links": {
+    "site_home": "https://example.com",
+    "wiki": "https://example.com/wiki",
+    "appeal": "https://example.com/appeal",
+    "community": "https://qm.qq.com/q/xxxxxxxx",
+    "docs": "https://example.com/docs",
+    "support_email": "support@example.com"
+  },
+  "mascot": {
+    "image": "/static/images/welcome-cat.png",
+    "alt": "Layson_Q"
+  },
+  "rules_updated": "2026-10-26",
+  "nav": [
+    {
+      "label": "首页",
+      "href": "{site_home}"
+    },
+    {
+      "label": "公告",
+      "href": "{site_home}/announcements.php"
+    },
+    {
+      "label": "账号管理",
+      "href": "/",
+      "active_on": [
+        "/",
+        "/login",
+        "/register",
+        "/forgot_password",
+        "/find_username",
+        "/complete-signup"
+      ]
+    },
+    {
+      "label": "手册",
+      "href": "{wiki}"
+    }
+  ]
+}

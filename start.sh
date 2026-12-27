@@ -66,6 +66,7 @@ if [ "$DEV" -eq 1 ]; then
 fi
 
 export WSGI_HOST="$HOST" WSGI_PORT="$PORT" WSGI_THREADS="$THREADS"
+export NPWL_SUPERVISED=1
 printf 'NPWL 正在启动（waitress 单进程 / %s 线程）\n' "$THREADS"
 printf '  监听：http://%s:%s\n' "$HOST" "$PORT"
 if [ "$HOST" = "127.0.0.1" ]; then
@@ -77,4 +78,17 @@ if [ ! -f "$ROOT/.env" ]; then
     printf '  未检测到 .env：首次启动会进入 OOBE，请留意下方打印的 OOBE-Token。\n'
 fi
 printf '  按 Ctrl+C 停止。\n\n'
-exec "$PY" "$ROOT/wsgi.py"
+while true; do
+    # 退出码 75：管理员在后台保存 .env 后请求重启，由本脚本拉起新进程。
+    # 其它退出码（包括 Ctrl+C 的 130）保持原样退出，避免误重启。
+    set +e
+    "$PY" "$ROOT/wsgi.py"
+    code=$?
+    set -e
+    if [ "$code" -eq 75 ]; then
+        printf '\n检测到 .env 保存后的重启请求，1 秒后重新启动...\n'
+        sleep 1
+        continue
+    fi
+    exit "$code"
+done

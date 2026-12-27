@@ -1,0 +1,67 @@
+{% extends 'admin/master.html' %}
+
+{% block body %}
+<div class="wh-env wh-frontend">
+    <div class="wh-dash-head wh-env-head">
+        <div>
+            <p class="wh-env-kicker">ADVANCED · FRONTEND</p>
+            <h1 class="wh-dash-title">FRONTEND 设置</h1>
+        </div>
+        <span class="wh-env-exp wh-frontend-tag">JSON 配置</span>
+    </div>
+
+    <p class="wh-env-lead">
+        直接编辑项目根目录的 <code>frontend.json</code>：站名、英文名、描述、Logo、语言、导航栏、首页入口、交流群/文档/反馈邮箱、
+        申诉链接和吉祥物。后端开关与密钥请到 <a href="{{ url_for('envsettings.index') }}">.ENV 设置</a>。
+    </p>
+
+    {% if error %}
+    <div class="wh-env-notice is-bad" role="alert">{{ error }}</div>
+    {% endif %}
+    {% if info %}
+    <div class="wh-env-notice {% if saved %}is-ok{% else %}is-info{% endif %}"
+         role="status"{% if restarting %} data-auto-reload="4500"{% endif %}>{{ info }}</div>
+    {% endif %}
+
+    <div class="wh-env-facts">
+        <span>文件：<code>frontend.json</code></span>
+        <span>状态：<strong>{% if env_exists %}已存在{% else %}尚未创建（保存时会新建）{% endif %}</strong></span>
+        <span>自动重启：<strong>{% if supervised %}已托管，保存后自动重启{% else %}未托管，需手动重启{% endif %}</strong></span>
+    </div>
+
+    <div class="wh-env-guide">
+        <strong>字段速查（JSON，不支持注释）</strong>
+        <ul>
+            <li><code>server</code>：<code>name</code>（必填站名）、<code>name_en</code>、<code>description</code>、<code>logo</code>、<code>language</code>（如 zh-CN）；</li>
+            <li><code>links</code>：<code>site_home</code> / <code>wiki</code> / <code>appeal</code> / <code>community</code> / <code>docs</code> / <code>support_email</code>；</li>
+            <li><code>nav</code>：数组，每项 <code>{"label": "首页", "href": "{site_home}"}</code>；可带 <code>active_on</code>、<code>new_tab</code>、<code>hide_mobile</code>。<code>[]</code> 或 <code>null</code> 隐藏导航；省略用默认；</li>
+            <li><code>mascot</code>：可选，默认不显示；显式写 <code>{"image": "/static/images/welcome-cat.png", "alt": "Layson_Q"}</code> 才出现，省略 / <code>null</code> / <code>image</code> 留空都隐藏；</li>
+            <li><code>rules_updated</code>：玩家守则页日期，如 <code>2026-10-26</code>。</li>
+        </ul>
+        <p class="wh-env-guide-foot">保存前会严格校验 JSON 与字段；有问题会拒绝写入并指出位置，不会覆盖原文件。旧文件备份到 <code>instance/config-backups/</code>（最多 5 份）。</p>
+    </div>
+
+    <details class="wh-example">
+        <summary>查看 frontend.example.json 示例模板</summary>
+        <p class="wh-example-hint">只读示例（项目根目录的 <code>frontend.example.json</code>），展示了站名、链接、导航与吉祥物的完整写法；复制到下方按自己的站点修改。</p>
+        <pre class="wh-example-code">{{ example_content }}</pre>
+    </details>
+
+    <form method="post" action="{{ url_for('.index') }}" class="wh-env-form" autocomplete="off">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="frontend-content" class="wh-env-label">frontend.json 内容</label>
+        <textarea id="frontend-content" name="content" class="wh-env-editor wh-frontend-editor" rows="24"
+                  spellcheck="false" autocapitalize="off" autocorrect="off"
+                  aria-describedby="frontend-editor-hint">{{ content }}</textarea>
+        <p id="frontend-editor-hint" class="wh-env-hint">
+            保存后普通的前端修改需要重启服务才生效。若服务由 <code>start.ps1</code> / <code>start.sh</code> 启动，会自动重启；否则请手动重启。
+        </p>
+        <div class="wh-env-actions">
+            <button type="submit" class="btn btn-primary"
+                    data-confirm="确定保存 frontend.json 吗？{% if supervised %}保存后服务将自动重启，{% else %}保存后需要手动重启服务，{% endif %}格式错误会被拒绝。">保存 frontend.json</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('.index') }}">重新读取</a>
+            <span class="wh-env-action-note">{% if supervised %}保存并重启 →{% else %}保存后请手动重启{% endif %}</span>
+        </div>
+    </form>
+</div>
+{% endblock %}
