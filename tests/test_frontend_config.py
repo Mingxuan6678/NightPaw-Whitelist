@@ -141,7 +141,7 @@ class FrontendConfigTests(unittest.TestCase):
         self.assertTrue(formatted.endswith('\n'))
         example = (ROOT / 'frontend.example.json').read_text(encoding='utf-8')
         _, example_cfg = validate_frontend_text(example)
-        self.assertTrue(example_cfg['mascot']['image'])
+        self.assertEqual(example_cfg['mascot'], {'image': '', 'alt': ''})  # 示例默认也不显示吉祥物
         self.assertTrue(example_cfg['nav'])
 
 

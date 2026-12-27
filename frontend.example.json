@@ -3,7 +3,7 @@
     "name": "我的服务器",
     "name_en": "MyServer",
     "description": "白名单自助系统",
-    "logo": "/static/images/my-logo.png",
+    "logo": "",
     "language": "zh-CN"
   },
   "links": {
@@ -14,10 +14,7 @@
     "docs": "https://example.com/docs",
     "support_email": "support@example.com"
   },
-  "mascot": {
-    "image": "/static/images/welcome-cat.png",
-    "alt": "Layson_Q"
-  },
+  "mascot": null,
   "rules_updated": "2026-10-26",
   "nav": [
     {

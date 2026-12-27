@@ -4,7 +4,7 @@
 
 ## 前端专用配置：根目录 `frontend.json`
 
-只影响页面的设置全部集中在项目根目录的 [frontend.json](../frontend.json)，不再散落在 `.env` 里。
+只影响页面的设置全部集中在项目根目录的运行时 `frontend.json`，不再散落在 `.env` 里。这个实例配置文件**不入库**；首次 OOBE 会根据 [frontend.example.json](../frontend.example.json) 自动创建（后台「FRONTEND 设置」也能编辑）。
 **首次安装时 OOBE 第一步的站名/英文名/描述/Logo/语言会写进 `server` 区**；OOBE 之后再改也只需编辑这个 JSON 并重启服务。
 
 ```json

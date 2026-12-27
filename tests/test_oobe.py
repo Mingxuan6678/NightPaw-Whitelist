@@ -368,6 +368,32 @@ class OobeTests(unittest.TestCase):
         self.assertGreaterEqual(len(front['nav']), 5)   # 新建 frontend.json 时带完整默认导航
         self.assertNotIn('SITE_NAME', values)
 
+    def test_frontend_is_created_from_example_when_missing(self):
+        example = (ROOT / 'frontend.example.json').read_text(encoding='utf-8')
+        expected = json.loads(example)
+        (self.base / 'frontend.example.json').write_text(example, encoding='utf-8')
+
+        self.unlock()
+        self.assertEqual(self.fill_brand(
+            site_name='星港', site_name_en='StarPort', tagline='一路顺风',
+            logo='/static/images/my-logo.png',
+        ).status_code, 302)
+        self.assertEqual(self.fill_site().status_code, 302)
+        self.skip_mail()
+        self.assertEqual(self.fill_public_access().status_code, 302)
+        self.assertEqual(self.client.post('/oobe/step/5', data={}).status_code, 302)
+
+        frontend = self.base / 'frontend.json'
+        self.assertTrue(frontend.exists())
+        saved = json.loads(frontend.read_text(encoding='utf-8'))
+        self.assertEqual(set(saved), set(expected))
+        self.assertEqual(saved['links'], expected['links'])
+        self.assertEqual(saved['nav'], expected['nav'])
+        self.assertEqual(saved['mascot'], expected['mascot'])
+        self.assertEqual(saved['server']['name'], '星港')
+        self.assertEqual(saved['server']['logo'], '/static/images/my-logo.png')
+        self.assertEqual(saved['server']['language'], 'zh-CN')
+
     def test_invalid_edit_does_not_destroy_previous_valid_state(self):
         self.unlock()
         self.assertEqual(self.fill_site(url='https://good.example.com').status_code, 302)

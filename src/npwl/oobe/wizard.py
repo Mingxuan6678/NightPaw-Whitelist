@@ -286,7 +286,12 @@ def _brand_defaults():
     try:
         from npwl.frontend_config import load_frontend_config
         from npwl.i18n import available_languages
-        config = load_frontend_config(os.path.join(BASE_DIR, FRONTEND_FILENAME))
+        frontend_path = os.path.join(BASE_DIR, FRONTEND_FILENAME)
+        if not os.path.exists(frontend_path):
+            example_path = os.path.join(BASE_DIR, 'frontend.example.json')
+            if os.path.exists(example_path):
+                frontend_path = example_path
+        config = load_frontend_config(frontend_path)
         info = config['server']
         fallback.update(
             site_name=info.get('name') or fallback['site_name'],
@@ -476,11 +481,24 @@ def _build_frontend_payload(data):
         except (OSError, ValueError) as exc:
             raise FrontendConfigError(f'frontend.json 解析失败：{exc}') from exc
     else:
-        try:
-            from npwl.frontend_config import default_frontend_config
-            raw = default_frontend_config()
-        except Exception:
-            raw = {}
+        # 首次安装以仓库里的 frontend.example.json 为模板创建 frontend.json；
+        # 示例文件缺失（或被裁剪过的部署包）时才退回内置默认值。
+        example_path = os.path.join(BASE_DIR, 'frontend.example.json')
+        if os.path.exists(example_path):
+            try:
+                with open(example_path, 'r', encoding='utf-8') as handle:
+                    loaded = json.load(handle)
+                if not isinstance(loaded, dict):
+                    raise ValueError('顶层不是对象')
+                raw = loaded
+            except (OSError, ValueError) as exc:
+                raise FrontendConfigError(f'frontend.example.json 解析失败：{exc}') from exc
+        else:
+            try:
+                from npwl.frontend_config import default_frontend_config
+                raw = default_frontend_config()
+            except Exception:
+                raw = {}
     server = raw.get('server')
     if not isinstance(server, dict):
         server = {}

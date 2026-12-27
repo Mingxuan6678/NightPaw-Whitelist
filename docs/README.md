@@ -9,7 +9,7 @@
 |---|---|
 | [README.md](../README.md) | 总说明。本地启动、OOBE 首次安装向导、WSGI、Nginx 反代、CSRF/回环跳转/CDN 排查、配置表、数据库、上线清单、插件接入概览和更新记录 |
 | [.env.example](../.env.example) | **配置项的唯一模板**。复制为 `.env` 后填写；包含 SMTP（163 用 465）、Turnstile、反代/CDN、会话 Cookie、Microsoft/OAuth、插件等全部选项 |
-| [frontend.json](../frontend.json) / [frontend.example.json](../frontend.example.json) + [locales/README.md](../locales/README.md) | 前端专用配置与完整示例：站名/英文名/描述/Logo/语言、导航栏、交流群/文档/反馈邮箱、申诉链接；另有 `locales/*.json` 文案包说明 |
+| [frontend.example.json](../frontend.example.json) + [locales/README.md](../locales/README.md) | 前端配置模板（OOBE 据此创建运行时 `frontend.json`，实例配置不入库）：站名/描述/Logo/语言、导航、入口链接、吉祥物；另有 `locales/*.json` 文案包说明 |
 | [deploy-new-server.md](deploy-new-server.md) | 全新 Linux 服务器（宝塔）从裸机到能登录：目录、依赖、`.env`、`wsgi.py`、Nginx 反代/HTTPS、CDN、防火墙、Supervisor、迁移、验收和备份 |
 
 ## 当前有效：功能接入
@@ -42,7 +42,7 @@
 3. 改插件协议/配置要改 [plugin.md](plugin.md) 和 README 第十二节；测试环境旧说明只保留为历史，不回填成“现在”。
 4. 改认证、CSRF、代理相关代码要更新 `tests/smoke_test.py` 的断言并重跑：
    - `.\.venv\Scripts\python.exe tests\smoke_test.py`（当前基线 419 项）
-   - `.\.venv\Scripts\python.exe tests\test_oobe.py`（首次安装向导当前基线 14 项）
+   - `.\.venv\Scripts\python.exe tests\test_oobe.py`（首次安装向导当前基线 15 项）
    - `.\.venv\Scripts\python.exe tests\test_i18n.py`（语言文件 / 品牌覆盖当前基线 5 项）
    - `.\.venv\Scripts\python.exe tests\test_frontend_config.py`（`frontend.json` 当前基线 7 项）
    - `.\.venv\Scripts\python.exe tests\test_sqlite_tuning.py`（SQLite 优化当前基线 3 项）

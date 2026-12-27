@@ -14,7 +14,7 @@
 - Microsoft 账号登录（OAuth 2.0 / OIDC 客户端，可选绑定已有账号）
 - 内置 **OAuth 2.0 授权服务器**（Authorization Code + 强制 PKCE S256），可给论坛、机器人等第三方应用做统一登录
 - 管理后台 `/admin`：全新左侧导航壳；用户搜索/筛选/导出/封禁/解封、验证码记录、OAuth 应用、令牌、插件心跳，并可在后台编辑 `.env` 与 `frontend.json`
-- 站名、Logo、导航、入口链接全部在根目录 [frontend.json](frontend.json)；全部页面文案在 [locales/](locales/)
+- 站名、Logo、导航、入口链接全部在运行时生成的根目录 `frontend.json`（模板见 [frontend.example.json](frontend.example.json)；该实例配置不入库）；全部页面文案在 [locales/](locales/)
 - 首次安装向导 OOBE：强制确认开源许可 → Token → 品牌 → 站点 → 邮箱 → 登录验证 → 写入配置
 - SQLite 默认 `WAL + synchronous=NORMAL + busy_timeout=15000ms`，改善并发登录时的写锁等待
 
@@ -52,8 +52,7 @@ MCSManager 模式下改为网站调用 MCSManager API 下发 `whitelist add/remo
 ├── pyproject.toml             # 标准 Python 打包 / src-layout 元数据
 ├── requirements.txt           # 锁定版本的运行与测试依赖
 ├── .env.example               # 后端 / 密钥配置模板（复制为 .env）
-├── frontend.json              # 前端配置：站名/描述/Logo/语言/导航/链接/吉祥物
-├── frontend.example.json      # 前端配置完整示例（后台「FRONTEND 设置」可查看）
+├── frontend.example.json      # 前端配置模板（入库；OOBE 据此创建运行时 frontend.json，后台可查看）
 ├── locales/                   # 页面文案；README 说明字段、占位符和新增语言方法
 ├── src/npwl/
 │   ├── __init__.py
@@ -88,7 +87,7 @@ MCSManager 模式下改为网站调用 MCSManager API 下发 `whitelist add/remo
 └── SECURITY.md                # 安全漏洞报告方式
 ```
 
-一键安装会在根目录生成 `.runtime/`（内置 Python，Linux 上是 Miniconda）和 `.venv/`；运行后还会生成 `.env`、`instance/`（SQLite 数据库）和 `logs/`。这些都不入库，已在 `.gitignore` 排除。`docs/preview/` 是文档预览图，随仓库保留。
+一键安装会在根目录生成 `.runtime/`（内置 Python，Linux 上是 Miniconda）和 `.venv/`；运行后还会生成 `.env`、`frontend.json`（首次 OOBE 根据 `frontend.example.json` 创建）、`instance/`（SQLite 数据库）和 `logs/`。这些都不入库，已在 `.gitignore` 排除。`docs/preview/` 是文档预览图，随仓库保留。
 
 ## 快速开始
 
@@ -156,11 +155,11 @@ Linux/macOS 把 `.venv\Scripts\python.exe` 换成 `.venv/bin/python`。安装项
 后端与密钥只放 `.env`；**前端显示配置只放 `frontend.json`**。
 
 - 可以复制 `.env.example` 为 `.env` 后手动填写：`SECRET_KEY`、`SMTP_*`、Cloudflare Turnstile 的 `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` / `TURNSTILE_HOSTNAMES` 等。
-- 也可以在根目录没有 `.env` 时直接启动：终端会打印一次性 `OOBE-Token`，首页/`/login` 自动跳到 `/oobe`。先确认开源许可，再输入 Token，按五步完成配置；向导会排他创建 `.env`，并更新 `frontend.json` 的 `server` 区（保留已有 `nav`/`links`/`mascot`），随后提示手动重启。
+- 也可以在根目录没有 `.env` 时直接启动：终端会打印一次性 `OOBE-Token`，首页/`/login` 自动跳到 `/oobe`。先确认开源许可，再输入 Token，按五步完成配置；向导会排他创建 `.env`，并以 `frontend.example.json` 为模板创建 `frontend.json`（已有该文件时只更新 `server` 区，保留 `nav`/`links`/`mascot`），随后提示手动重启。
 - OOBE Token 是安装口令：未初始化的站点不要直接裸露公网，先在本机或 SSH 隧道完成。
 - 生产环境必须使用真实 Turnstile 密钥；只有 `localhost`/回环地址的本机试用才可选择跳过（会写入 `TURNSTILE_DISABLED=True`）。
 
-`frontend.json` 示例和完整字段见文件本身及 [locales/README.md](locales/README.md)。关键规则：
+`frontend.json` 的完整示例和字段见 [frontend.example.json](frontend.example.json) 与 [locales/README.md](locales/README.md)。关键规则：
 
 - `server.name` / `name_en` / `description` / `logo` / `language`：站名、英文名、描述、Logo、语言；
 - `links`：`site_home` / `wiki` / `appeal` / `community` / `docs` / `support_email`；
@@ -257,14 +256,14 @@ cd mc-plugins\whitelist
 .\.venv\Scripts\python.exe tools\prod_check.py --base https://你的域名
 ```
 
-当前基线：smoke **419/419**、OOBE **14**、i18n **5**、前端配置 **7**、SQLite **3**、.env 编辑器 **6**、安全体检 **34/34**、Gradle `clean build` 成功。
+当前基线：smoke **419/419**、OOBE **15**、i18n **5**、前端配置 **7**、SQLite **3**、.env 编辑器 **6**、安全体检 **34/34**、Gradle `clean build` 成功。
 
 Python 单元测试不需要真实邮箱、Turnstile 或真实用户数据库；`smoke_test.py` 使用临时数据库与测试日志。`preflight.py` / `prod_check.py` 是部署前和线上运行检查，需要真实配置。
 
 ## 配置参考
 
 - 完整后端/密钥变量注释：[.env.example](.env.example)
-- 前端配置：根目录 [frontend.json](frontend.json)、[locales/README.md](locales/README.md)
+- 前端配置模板：[frontend.example.json](frontend.example.json)（首次 OOBE 会据此生成不入库的根目录 `frontend.json`）、[locales/README.md](locales/README.md)
 - OAuth 接入：[docs/oauth.md](docs/oauth.md)、[examples/README.md](examples/README.md)
 - 部署与迁移：[docs/deploy-new-server.md](docs/deploy-new-server.md)
 - 文档索引：[docs/README.md](docs/README.md)
