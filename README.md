@@ -1,13 +1,34 @@
-# NPWL
+<div align="center">
+
+# 🎮 NPWL
 
 **Minecraft 服务器自助白名单与账号系统**
 
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![Gitee](https://img.shields.io/badge/Gitee-lethric%2Fnpwl-orange.svg)](https://gitee.com/lethric/npwl)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-lightgrey.svg)](#)
+
+</div>
+
 玩家用邮箱注册并绑定 Minecraft ID；账号站统一管理白名单，MC 服务器通过插件实时校验。也支持 MCSManager 下发和 OAuth 2.0 第三方登录。
 
-- 项目：<https://gitee.com/lethric/npwl>
-- 许可证：Apache-2.0（仅 `assets/` 素材例外，见文末）
+> 📌 项目：<https://gitee.com/lethric/npwl> · 许可证：Apache-2.0（仅 `assets/` 素材例外，见文末）
 
-## 功能
+## 📑 目录
+
+- [🎮 NPWL](#-npwl)
+  - [📑 目录](#-目录)
+  - [✨ 功能](#-功能)
+  - [🚀 快速开始](#-快速开始)
+    - [Windows](#windows)
+    - [Linux](#linux)
+  - [⚙️ 配置](#️-配置)
+  - [🖥️ 管理后台](#️-管理后台)
+  - [🔌 MC 插件](#-mc-插件)
+  - [📚 文档](#-文档)
+  - [📄 许可证与素材](#-许可证与素材)
+
+## ✨ 功能
 
 - 邮箱注册 / 登录、找回密码 / 用户名，Cloudflare Turnstile 人机验证
 - 每位玩家最多绑定 2 个 Minecraft ID
@@ -16,10 +37,10 @@
 - 可选 Microsoft 账号登录
 - 内置 OAuth 2.0 授权服务器（Authorization Code + PKCE），可给论坛等第三方应用接入
 - 管理后台 `/admin`：用户管理、验证码、OAuth 应用、令牌、插件心跳；可在线编辑 `.env` 和 `frontend.json`
-- 首次安装向导 OOBE：浏览器按步骤完成配置
+- 首次安装向导 OOBE：浏览器按步骤完成配置，可选插件或 MCSManager 接入；插件模式的 `PLUGIN TOKEN` 在完成页显示
 - SQLite 默认开启 WAL，页面文案、导航、Logo 和吉祥物均可配置
 
-## 快速开始
+## 🚀 快速开始
 
 推荐直接用一键脚本，不需要预先安装 Python。
 
@@ -37,7 +58,7 @@ bash install.sh
 bash start.sh
 ```
 
-启动后打开 <http://localhost:9178>。首次没有 `.env` 时会进入 OOBE，按页面提示填写站点、管理员、邮箱和登录验证即可；`OOBE-Token` 会打印在终端。
+启动后打开 <http://localhost:9178>。首次没有 `.env` 时会进入 OOBE，按页面提示填写站点、管理员、邮箱、登录验证和 MC 服务器接入方式即可；若选择插件模式，完成页会显示 `PLUGIN TOKEN`。`OOBE-Token` 会打印在终端。
 
 - 需要 Windows 10/11 或 Server 2019+ 64 位，或 Linux x86_64/aarch64
 - 安装与依赖全部走国内镜像（阿里云 / 清华 TUNA）
@@ -54,7 +75,7 @@ bash start.sh --port 9180 --threads 8
 
 开发调试可用 `start.ps1 -Dev` 或 `bash start.sh --dev`（Flask 开发服务器，5000 端口）。
 
-## 配置
+## ⚙️ 配置
 
 配置分为两份，模板已放在仓库根目录：
 
@@ -69,13 +90,13 @@ bash start.sh --port 9180 --threads 8
 - 修改 `SECRET_KEY` 会使当前登录会话全部失效。
 - 首次 OOBE 的配置与验证细节见 [deploy-new-server.md](docs/deploy-new-server.md)。
 
-## 管理后台
+## 🖥️ 管理后台
 
 ![NPWL 管理后台](docs/preview/admin-overview.png)
 
 管理员登录后访问 `/admin`。侧栏包含总览、账号管理、OAuth 应用管理、插件心跳、验证码管理、令牌管理、FRONTEND 设置和 .ENV 设置；支持折叠和手机端抽屉。
 
-## MC 插件
+## 🔌 MC 插件
 
 插件源码在 [mc-plugins/whitelist/](mc-plugins/whitelist/)，需要 JDK 21：
 
@@ -88,7 +109,7 @@ cd mc-plugins/whitelist
 
 旧版 `FallenLeavesWhitelist` 升级会自动复制配置和本地名单；旧 jar 请先移除。详细步骤、`/fl` 命令和协议见 [docs/plugin.md](docs/plugin.md)。
 
-## 文档
+## 📚 文档
 
 | 文档 | 内容 |
 | --- | --- |
@@ -100,7 +121,7 @@ cd mc-plugins/whitelist
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 开发环境、测试与提交前检查 |
 | [SECURITY.md](SECURITY.md) | 安全漏洞私下报告方式 |
 
-## 许可证与素材
+## 📄 许可证与素材
 
 - 代码按 **Apache License 2.0** 发布，见 [LICENSE](LICENSE)。
 - `assets/` 下的 `Layson_Q.png`（与本项目早期欢迎猫为同一素材）**不在 Apache-2.0 范围内**，保留所有权利；正式上线前请替换或删除为你有权使用的素材。

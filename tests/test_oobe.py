@@ -101,6 +101,17 @@ class OobeTests(unittest.TestCase):
             'ms_tenant': 'common',
         })
 
+    def fill_connect(self, mode='plugin', **kwargs):
+        data = {'whitelist_mode': mode}
+        if mode == 'mcsm':
+            data.update({
+                'mcsmanager_api_url': kwargs.get('api_url', 'https://mcsm.example.com/api/protected_instance/command'),
+                'mcsmanager_instance_uuid': kwargs.get('instance_uuid', 'instance-uuid-example'),
+                'mcsmanager_daemon_id': kwargs.get('daemon_id', 'daemon-id-example'),
+                'mcsmanager_api_key': kwargs.get('api_key', 'mcsmanager-key-example'),
+            })
+        return self.client.post('/oobe/step/5', data=data)
+
     # ---- tests -----------------------------------------------------------
 
     def test_license_is_mandatory_before_token(self):
@@ -244,6 +255,52 @@ class OobeTests(unittest.TestCase):
         self.assertNotIn('turnstile_site_key', d)
         self.assertNotIn('turnstile_secret_key', d)
 
+    def test_connection_step_offers_plugin_and_mcsm(self):
+        self.unlock()
+        self.assertEqual(self.fill_site().status_code, 302)
+        self.skip_mail()
+        self.assertEqual(self.fill_public_access().status_code, 302)
+        page = self.client.get('/oobe/step/5')
+        html = page.get_data(as_text=True)
+        self.assertEqual(page.status_code, 200)
+        self.assertIn('连接 Minecraft 服务器', html)
+        self.assertIn('NPWLWhitelist 插件', html)
+        self.assertIn('MCSManager 下发', html)
+        self.assertIn('PLUGIN TOKEN', html)
+        self.assertIn('name="whitelist_mode"', html)
+
+        missing = self.client.post('/oobe/step/5', data={'whitelist_mode': 'mcsm'})
+        self.assertEqual(missing.status_code, 200)
+        self.assertIn('请填写 MCSManager 的 command 接口地址', missing.get_data(as_text=True))
+        self.assertEqual(self.state()['reach'], 5)
+
+        insecure = self.fill_connect('mcsm', api_url='http://mcsm.example.com/api/protected_instance/command')
+        self.assertEqual(insecure.status_code, 200)
+        self.assertIn('必须使用 HTTPS', insecure.get_data(as_text=True))
+
+        ok = self.fill_connect('mcsm')
+        self.assertEqual(ok.status_code, 302)
+        self.assertIn('/oobe/step/6', ok.headers['Location'])
+        d = self.state()['data']
+        self.assertEqual(d['whitelist_mode'], 'mcsm')
+        self.assertEqual(d['mcsmanager_api_url'], 'https://mcsm.example.com/api/protected_instance/command')
+        self.assertNotIn('plugin_api_key', d)
+
+        done = self.client.post('/oobe/step/6', data={})
+        self.assertEqual(done.status_code, 302)
+        self.assertIn('/oobe/complete', done.headers['Location'])
+        values = dotenv_values(self.base / '.env', interpolate=False)
+        self.assertEqual(values['WHITELIST_MODE'], 'mcsm')
+        self.assertEqual(values['MCSMANAGER_INSTANCE_UUID'], 'instance-uuid-example')
+        self.assertEqual(values['MCSMANAGER_DAEMON_ID'], 'daemon-id-example')
+        self.assertEqual(values['MCSMANAGER_API_KEY'], 'mcsmanager-key-example')
+        self.assertEqual(values['OUT_SERVER'], 'False')
+        self.assertNotIn('PLUGIN_API_KEY', values)
+        html = self.client.get('/oobe/complete').get_data(as_text=True)
+        self.assertIn('接入方式：MCSManager 下发', html)
+        self.assertNotIn('PLUGIN TOKEN', html)
+        self.assertNotIn('mcsmanager-key-example', html)
+
     def test_full_public_flow_writes_exclusive_private_env(self):
         self.unlock()
         self.assertEqual(self.fill_site().status_code, 302)
@@ -258,13 +315,16 @@ class OobeTests(unittest.TestCase):
         self.assertEqual(smtp.status_code, 302)
         self.assertIn('/oobe/step/4', smtp.headers['Location'])
         self.assertEqual(self.fill_public_access().status_code, 302)
-        review = self.client.get('/oobe/step/5')
+        self.assertEqual(self.fill_connect().status_code, 302)
+        review = self.client.get('/oobe/step/6')
         self.assertEqual(review.status_code, 200)
         for text in ('account.example.com', 'Root_01', 'smtp.example.com', '已配置'):
             self.assertIn(text, review.get_data(as_text=True))
         self.assertIn('account.example.com +1', review.get_data(as_text=True))
+        self.assertIn('NPWLWhitelist 插件', review.get_data(as_text=True))
+        self.assertNotIn('Str0ng pass#with"quote', review.get_data(as_text=True))
 
-        done = self.client.post('/oobe/step/5', data={
+        done = self.client.post('/oobe/step/6', data={
             'trust_proxy_hops': '1', 'secure_cookie': '1',
         })
         self.assertEqual(done.status_code, 302)
@@ -303,11 +363,13 @@ class OobeTests(unittest.TestCase):
         html = self.client.get('/oobe/complete').get_data(as_text=True)
         self.assertIn('配置已写入', html)
         self.assertIn('Root_01', html)
+        self.assertIn('PLUGIN TOKEN', html)
+        self.assertIn(values['PLUGIN_API_KEY'], html)
         self.assertEqual(self.state()['data'], {})
         self.assertNotIn('Str0ng pass#with"quote', html)
 
         before = env_path.read_bytes()
-        again = self.client.post('/oobe/step/5', data={})
+        again = self.client.post('/oobe/step/6', data={})
         self.assertEqual(again.status_code, 302)
         self.assertIn('/oobe/complete', again.headers['Location'])
         self.assertEqual(env_path.read_bytes(), before)
@@ -317,9 +379,10 @@ class OobeTests(unittest.TestCase):
         self.assertEqual(self.fill_site().status_code, 302)
         self.skip_mail()
         self.assertEqual(self.fill_public_access().status_code, 302)
+        self.assertEqual(self.fill_connect().status_code, 302)
         env_path = self.base / '.env'
         env_path.write_text('KEEP=me\n', encoding='utf-8')
-        resp = self.client.post('/oobe/step/5', data={})
+        resp = self.client.post('/oobe/step/6', data={})
         self.assertEqual(resp.status_code, 302)
         self.assertTrue(resp.headers['Location'].endswith('/oobe'))
         self.assertEqual(env_path.read_text(encoding='utf-8'), 'KEEP=me\n')
@@ -357,7 +420,8 @@ class OobeTests(unittest.TestCase):
         self.assertEqual(self.fill_site().status_code, 302)
         self.skip_mail()
         self.assertEqual(self.fill_public_access().status_code, 302)
-        self.assertEqual(self.client.post('/oobe/step/5', data={}).status_code, 302)
+        self.assertEqual(self.fill_connect().status_code, 302)
+        self.assertEqual(self.client.post('/oobe/step/6', data={}).status_code, 302)
         values = dotenv_values(self.base / '.env', interpolate=False)
         front = json.loads((self.base / 'frontend.json').read_text(encoding='utf-8'))
         self.assertEqual(front['server']['name'], '星港')
@@ -381,7 +445,8 @@ class OobeTests(unittest.TestCase):
         self.assertEqual(self.fill_site().status_code, 302)
         self.skip_mail()
         self.assertEqual(self.fill_public_access().status_code, 302)
-        self.assertEqual(self.client.post('/oobe/step/5', data={}).status_code, 302)
+        self.assertEqual(self.fill_connect().status_code, 302)
+        self.assertEqual(self.client.post('/oobe/step/6', data={}).status_code, 302)
 
         frontend = self.base / 'frontend.json'
         self.assertTrue(frontend.exists())

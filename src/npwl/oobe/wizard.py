@@ -73,13 +73,20 @@ STAGES = {
     },
     5: {
         'number': '05',
+        'nav': '接入',
+        'label': 'MC 服务器接入',
+        'lines': ('让服务器，', '接上账号。'),
+        'caption': '选择插件模式或 MCSManager 下发',
+    },
+    6: {
+        'number': '06',
         'nav': '确认',
         'label': '确认并写入',
         'lines': ('最后看一眼，', '然后开锁。'),
         'caption': '确认后写入根目录 .env',
     },
 }
-STAGE_LIST = [STAGES[i] for i in range(1, 6)]
+STAGE_LIST = [STAGES[i] for i in range(1, 7)]
 START_STAGE = {
     'number': '00',
     'nav': '开始',
@@ -92,7 +99,7 @@ LICENSE_STAGE = {
     'nav': '',
     'label': '开源许可',
     'lines': ('写在', '开始之前。'),
-    'caption': 'Apache-2.0 · 美术资源除外',
+    'caption': 'Apache-2.0 · 素材说明',
 }
 DONE_STAGE = {
     'number': '',
@@ -382,10 +389,20 @@ def _build_env(data):
     put('ENABLE_ADMIN', 'True', '显式开启 /admin 后台')
     lines.append('')
 
-    section('白名单（插件模式，推荐）')
-    put('PLUGIN_API_KEY', data['plugin_api_key'], '装 MC 插件后填进 config.yml 的 site.api-key')
-    put('WHITELIST_MODE', 'plugin')
-    put('OUT_SERVER', 'False', '生产必须 False；插件模式下不参与下发')
+    if data.get('whitelist_mode', 'plugin') == 'mcsm':
+        section('白名单（MCSManager 下发）')
+        put('MCSMANAGER_API_URL', data['mcsmanager_api_url'],
+            'MCSManager 受保护实例的 command 接口')
+        put('MCSMANAGER_INSTANCE_UUID', data['mcsmanager_instance_uuid'])
+        put('MCSMANAGER_DAEMON_ID', data['mcsmanager_daemon_id'])
+        put('MCSMANAGER_API_KEY', data['mcsmanager_api_key'])
+        put('WHITELIST_MODE', 'mcsm')
+        put('OUT_SERVER', 'False', '生产必须 False；控制下发失败时的回退')
+    else:
+        section('白名单（插件模式，推荐）')
+        put('PLUGIN_API_KEY', data['plugin_api_key'], '装 MC 插件后填进 config.yml 的 site.api-key')
+        put('WHITELIST_MODE', 'plugin')
+        put('OUT_SERVER', 'False', '生产必须 False；插件模式下不参与下发')
     lines.append('')
 
     section('发件邮箱 SMTP')
@@ -642,7 +659,7 @@ def license():
     elif state.get('completed'):
         next_url, next_label = url_for('oobe.complete'), '返回完成页'
     else:
-        next_url = url_for('oobe.step', n=min(int(state.get('reach', 1)), 5))
+        next_url = url_for('oobe.step', n=min(int(state.get('reach', 1)), 6))
         next_label = '返回向导'
     return render_template(
         'oobe/license.html', stage=LICENSE_STAGE, ack=ack, error=error,
@@ -657,12 +674,13 @@ def step(n):
         return response
     if os.path.exists(os.path.join(BASE_DIR, ENV_FILENAME)):
         return redirect(url_for('oobe.start'))
-    if n < 1 or n > 5:
-        return redirect(url_for('oobe.step', n=max(1, min(state.get('reach', 1), 5))))
+    if n < 1 or n > 6:
+        return redirect(url_for('oobe.step', n=max(1, min(state.get('reach', 1), 6))))
     reach = int(state.get('reach', 1))
     if n > reach:
         return redirect(url_for('oobe.step', n=reach))
-    handler = {1: step_brand, 2: step_site, 3: step_mail, 4: step_access, 5: step_review}[n]
+    handler = {1: step_brand, 2: step_site, 3: step_mail, 4: step_access,
+               5: step_connect, 6: step_review}[n]
     return handler(state)
 
 
@@ -986,7 +1004,78 @@ def step_access(state):
     )
 
 
-# ---- 05 确认 -----------------------------------------------------------------
+# ---- 05 MC 服务器接入方式 -----------------------------------------------------
+
+
+def step_connect(state):
+    d = state['data']
+    error = None
+    field_errors = {}
+    form = {
+        'whitelist_mode': d.get('whitelist_mode', 'plugin'),
+        'mcsmanager_api_url': d.get('mcsmanager_api_url', ''),
+        'mcsmanager_instance_uuid': d.get('mcsmanager_instance_uuid', ''),
+        'mcsmanager_daemon_id': d.get('mcsmanager_daemon_id', ''),
+    }
+
+    if request.method == 'POST':
+        mode = (request.form.get('whitelist_mode') or 'plugin').strip().lower()
+        if mode not in ('plugin', 'mcsm'):
+            field_errors['whitelist_mode'] = '请选择 NPWLWhitelist 插件或 MCSManager 下发。'
+            mode = 'plugin'
+        api_url = (request.form.get('mcsmanager_api_url') or '').strip()
+        instance_uuid = (request.form.get('mcsmanager_instance_uuid') or '').strip()
+        daemon_id = (request.form.get('mcsmanager_daemon_id') or '').strip()
+        submitted_key = request.form.get('mcsmanager_api_key') or ''
+        form.update({
+            'whitelist_mode': mode,
+            'mcsmanager_api_url': api_url,
+            'mcsmanager_instance_uuid': instance_uuid,
+            'mcsmanager_daemon_id': daemon_id,
+        })
+
+        if mode == 'mcsm':
+            if not api_url or len(api_url) > 500 or any(ch in api_url for ch in '\r\n\t '):
+                field_errors['mcsmanager_api_url'] = '请填写 MCSManager 的 command 接口地址。'
+            else:
+                parts = urlsplit(api_url)
+                if parts.scheme not in ('http', 'https') or not parts.netloc:
+                    field_errors['mcsmanager_api_url'] = '地址要以 https:// 或 http:// 开头。'
+                elif parts.scheme == 'http' and not _is_local_url(api_url):
+                    field_errors['mcsmanager_api_url'] = 'MCSManager 不在本机时必须使用 HTTPS，避免 API Key 明文传输。'
+            if not instance_uuid or len(instance_uuid) > 128 or any(ch in instance_uuid for ch in '\r\n\t '):
+                field_errors['mcsmanager_instance_uuid'] = '请填写 MCSManager 的实例 UUID。'
+            if not daemon_id or len(daemon_id) > 128 or any(ch in daemon_id for ch in '\r\n\t '):
+                field_errors['mcsmanager_daemon_id'] = '请填写 MCSManager 的 Daemon ID。'
+            kept_key = d.get('mcsmanager_api_key', '') if d.get('whitelist_mode') == 'mcsm' else ''
+            effective_key = submitted_key or kept_key
+            if not effective_key or len(effective_key) > 256 or any(ch in effective_key for ch in '\r\n\t'):
+                field_errors['mcsmanager_api_key'] = '请填写 MCSManager 的 API Key。'
+
+        if not field_errors:
+            d['whitelist_mode'] = mode
+            if mode == 'mcsm':
+                d['mcsmanager_api_url'] = api_url
+                d['mcsmanager_instance_uuid'] = instance_uuid
+                d['mcsmanager_daemon_id'] = daemon_id
+                d['mcsmanager_api_key'] = effective_key
+                d.pop('plugin_api_key', None)
+            else:
+                for key in ('mcsmanager_api_url', 'mcsmanager_instance_uuid',
+                            'mcsmanager_daemon_id', 'mcsmanager_api_key'):
+                    d.pop(key, None)
+                d.setdefault('plugin_api_key', secrets.token_urlsafe(32))
+            return _advance(state, 6)
+        error = '请检查下面标出的内容。'
+
+    return render_template(
+        'oobe/connect.html', stage=STAGES[5], state=state, data=d, form=form,
+        error=error, field_errors=field_errors,
+        has_mcs_api_key=bool(d.get('mcsmanager_api_key')),
+    )
+
+
+# ---- 06 确认 -----------------------------------------------------------------
 
 
 def step_review(state):
@@ -1012,7 +1101,10 @@ def step_review(state):
         if not error:
             d['secure_cookie'] = secure_cookie
             d.setdefault('secret_key', secrets.token_hex(32))
-            d.setdefault('plugin_api_key', secrets.token_urlsafe(32))
+            if d.get('whitelist_mode', 'plugin') == 'plugin':
+                d.setdefault('plugin_api_key', secrets.token_urlsafe(32))
+            else:
+                d.pop('plugin_api_key', None)
             frontend_path = _frontend_config_path()
             frontend_written = False
             previous_frontend = None
@@ -1040,6 +1132,8 @@ def step_review(state):
                     'smtp_enabled': bool(d.get('smtp_enabled')),
                     'turnstile_disabled': bool(d.get('turnstile_disabled')),
                     'ms_enabled': bool(d.get('ms_enabled')),
+                    'whitelist_mode': d.get('whitelist_mode', 'plugin'),
+                    'plugin_token': d.get('plugin_api_key') if d.get('whitelist_mode', 'plugin') == 'plugin' else '',
                 }
                 # 密码、授权码不再留在进程内存里；完成页只需要公开的结果摘要。
                 state['data'] = {}
@@ -1063,8 +1157,9 @@ def step_review(state):
     data.pop('ms_client_secret', None)
     data.pop('secret_key', None)
     data.pop('plugin_api_key', None)
+    data.pop('mcsmanager_api_key', None)
     return render_template(
-        'oobe/review.html', stage=STAGES[5], state=state, data=data, form=form,
+        'oobe/review.html', stage=STAGES[6], state=state, data=data, form=form,
         error=error,
     )
 
@@ -1075,7 +1170,7 @@ def complete():
     if state is None:
         return redirect(url_for('oobe.start'))
     if not state.get('completed'):
-        return redirect(url_for('oobe.step', n=min(int(state.get('reach', 1)), 5)))
+        return redirect(url_for('oobe.step', n=min(int(state.get('reach', 1)), 6)))
     return render_template('oobe/done.html', stage=DONE_STAGE, result=state.get('result') or {})
 
 

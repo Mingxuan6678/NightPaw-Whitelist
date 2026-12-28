@@ -1,0 +1,79 @@
+{% extends "oobe/base.html" %}
+{% block title %}MC 服务器接入{% endblock %}
+{% block content %}
+<header class="panel-head">
+    <p class="eyebrow">接入 · MINECRAFT</p>
+    <h1 class="panel-title">连接 Minecraft 服务器</h1>
+    <p class="panel-lead">选择白名单怎样同步到服务器。推荐 NPWLWhitelist 插件：服务器主动来拉名单，更安全也更省心。</p>
+</header>
+
+{% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+
+<form method="post" class="form" novalidate>
+    <fieldset class="choice-group">
+        <legend>接入方式</legend>
+        <label class="check-card choice-card">
+            <input type="radio" name="whitelist_mode" value="plugin"
+                   {% if form.whitelist_mode != 'mcsm' %}checked{% endif %}>
+            <span>
+                <strong>NPWLWhitelist 插件 <span class="choice-badge">推荐</span></strong>
+                <small>装到 Paper / Spigot / Purpur 服务器。完成后会生成 <strong>PLUGIN TOKEN</strong>，填进插件的 <code>site.api-key</code>；网站不需要开放插件端口。</small>
+            </span>
+        </label>
+        <label class="check-card choice-card">
+            <input type="radio" name="whitelist_mode" value="mcsm"
+                   {% if form.whitelist_mode == 'mcsm' %}checked{% endif %}>
+            <span>
+                <strong>MCSManager 下发 <span class="choice-badge is-plain">兼容</span></strong>
+                <small>沿用旧方式：网站调用 MCSManager API 发送 <code>whitelist add/remove</code>。需要下面四项连接参数。</small>
+            </span>
+        </label>
+        {% if field_errors.whitelist_mode %}<p class="field-error">{{ field_errors.whitelist_mode }}</p>{% endif %}
+    </fieldset>
+
+    <details class="optional mcs-details{% if form.whitelist_mode == 'mcsm' or field_errors.mcsmanager_api_url or field_errors.mcsmanager_instance_uuid or field_errors.mcsmanager_daemon_id or field_errors.mcsmanager_api_key %} open{% endif %}">
+        <summary>
+            <span><strong>MCSManager 连接参数</strong><small>仅选择 MCSManager 下发时填写</small></span>
+        </summary>
+        <div class="details-body">
+            <div class="field{% if field_errors.mcsmanager_api_url %} has-error{% endif %}">
+                <label for="mcsmanager_api_url">API 地址 <span class="optional">MCSMANAGER_API_URL</span></label>
+                <input id="mcsmanager_api_url" name="mcsmanager_api_url" type="url" autocomplete="off" spellcheck="false"
+                       value="{{ form.mcsmanager_api_url }}" placeholder="https://mcsm.example.com/api/protected_instance/command">
+                {% if field_errors.mcsmanager_api_url %}<p class="field-error">{{ field_errors.mcsmanager_api_url }}</p>{% else %}
+                <p class="hint">MCSManager 受保护实例的 command 接口；本机可以用 http，远程必须使用 https。</p>
+                {% endif %}
+            </div>
+            <div class="field{% if field_errors.mcsmanager_instance_uuid %} has-error{% endif %}">
+                <label for="mcsmanager_instance_uuid">实例 UUID <span class="optional">MCSMANAGER_INSTANCE_UUID</span></label>
+                <input id="mcsmanager_instance_uuid" name="mcsmanager_instance_uuid" type="text" autocomplete="off" spellcheck="false"
+                       value="{{ form.mcsmanager_instance_uuid }}" maxlength="128">
+                {% if field_errors.mcsmanager_instance_uuid %}<p class="field-error">{{ field_errors.mcsmanager_instance_uuid }}</p>{% endif %}
+            </div>
+            <div class="field{% if field_errors.mcsmanager_daemon_id %} has-error{% endif %}">
+                <label for="mcsmanager_daemon_id">Daemon ID <span class="optional">MCSMANAGER_DAEMON_ID</span></label>
+                <input id="mcsmanager_daemon_id" name="mcsmanager_daemon_id" type="text" autocomplete="off" spellcheck="false"
+                       value="{{ form.mcsmanager_daemon_id }}" maxlength="128">
+                {% if field_errors.mcsmanager_daemon_id %}<p class="field-error">{{ field_errors.mcsmanager_daemon_id }}</p>{% endif %}
+            </div>
+            <div class="field{% if field_errors.mcsmanager_api_key %} has-error{% endif %}">
+                <label for="mcsmanager_api_key">API Key <span class="optional">MCSMANAGER_API_KEY</span></label>
+                <input id="mcsmanager_api_key" name="mcsmanager_api_key" type="password" autocomplete="off" spellcheck="false"
+                       maxlength="256" placeholder="{{ '已保存，留空则保持' if has_mcs_api_key else '面板里的 API Key' }}">
+                {% if field_errors.mcsmanager_api_key %}<p class="field-error">{{ field_errors.mcsmanager_api_key }}</p>{% endif %}
+            </div>
+            <p class="fine-print">MCSManager 参数只保存在本机 <code>.env</code>，不会发送到其它地方。</p>
+        </div>
+    </details>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">下一步 <span aria-hidden="true">→</span></button>
+        <a href="{{ url_for('oobe.step', n=4) }}" class="btn btn-quiet">返回上一步</a>
+        <span class="action-note">插件模式的 PLUGIN TOKEN 会在完成页显示</span>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('oobe.static', filename='oobe.js') }}?v=20261228"></script>
+{% endblock %}

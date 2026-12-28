@@ -7,6 +7,19 @@
     <p class="panel-lead">文件已经锁好权限。现在只差最后一步：<strong>让服务重新读取配置。</strong></p>
 </header>
 
+{% if result.whitelist_mode == 'plugin' and result.plugin_token %}
+<section class="plugin-token-card" aria-label="PLUGIN TOKEN">
+    <p class="plugin-token-kicker">PLUGIN TOKEN</p>
+    <p class="plugin-token-note">复制下面这串 Token，填进 MC 服务器 <code>plugins/NPWLWhitelist/config.yml</code> 的 <code>site.api-key</code>。它只在本页显示，重启后不再显示。</p>
+    <code class="plugin-token-value" id="plugin-token">{{ result.plugin_token }}</code>
+</section>
+{% elif result.whitelist_mode == 'mcsm' %}
+<div class="notice">
+    <strong>接入方式：MCSManager 下发。</strong>
+    MCSManager 连接参数已写入 <code>.env</code>；重启服务后，玩家绑定 / 解绑 MC ID 时网站会调用 MCSManager 更新白名单。
+</div>
+{% endif %}
+
 <div class="done-file">
     <span>后端配置 · 前端配置</span>
     <code>{{ result.env_path }}</code>

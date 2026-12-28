@@ -32,8 +32,12 @@
         <dd>{% if data.ms_enabled %}已配置 <span class="muted">· {{ data.ms_tenant }}</span>{% else %}<span class="muted">未启用</span>{% endif %}</dd>
     </div>
     <div>
+        <dt>MC 服务器接入</dt>
+        <dd>{% if data.whitelist_mode == 'mcsm' %}MCSManager 下发 <span class="muted">· {{ data.mcsmanager_api_url }}</span>{% else %}NPWLWhitelist 插件 <span class="muted">· 完成后在最后一页显示 PLUGIN TOKEN</span>{% endif %}</dd>
+    </div>
+    <div>
         <dt>自动生成</dt>
-        <dd>会话密钥 <span class="muted">·</span> 插件 API Key <span class="muted">·</span> 后台启用</dd>
+        <dd>会话密钥 <span class="muted">·</span> 后台启用{% if data.whitelist_mode != 'mcsm' %} <span class="muted">·</span> 插件 API Key{% endif %}</dd>
     </div>
 </dl>
 
@@ -74,7 +78,7 @@
 
     <div class="form-actions">
         <button type="submit" class="btn btn-primary">写入 .env <span aria-hidden="true">→</span></button>
-        <a href="{{ url_for('oobe.step', n=4) }}" class="btn btn-quiet">返回修改</a>
+        <a href="{{ url_for('oobe.step', n=5) }}" class="btn btn-quiet">返回修改</a>
     </div>
 </form>
 {% endblock %}
