@@ -19,8 +19,9 @@ from npwl.frontend_config import (  # noqa: E402
 
 
 class FrontendConfigTests(unittest.TestCase):
-    def test_shipped_frontend_json_loads(self):
-        cfg = load_frontend_config()
+    def test_builtin_defaults_load_without_runtime_file(self):
+        # frontend.json 是运行时生成且不入库；这里用不存在的路径验证内置默认值。
+        cfg = load_frontend_config(ROOT / 'tests' / '__no_runtime_frontend.json')
         self.assertEqual(cfg['warnings'], [])
         self.assertTrue(cfg['server']['name'])
         self.assertEqual(cfg['server']['language'], 'zh-CN')

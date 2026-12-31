@@ -86,7 +86,7 @@ bash start.sh --port 9180 --threads 8
 
 - 首次 OOBE 会根据 `frontend.example.json` 创建 `frontend.json`，不会把示例生产配置带进运行环境。
 - 登录 `/admin` 后可在 **`.ENV 设置`** 和 **`FRONTEND 设置`** 中修改配置；两个页面都可以展开查看对应示例。`.env` 中的敏感值只显示 `********`。
-- 使用 `start.ps1` / `start.sh` 启动时，后台保存配置会自动重启服务；手动启动的方式需自行重启。
+- 使用 `start.ps1` / `start.sh` 启动时，OOBE 完成及后台保存配置都会自动重启服务；手动启动的方式需自行重启。
 - 修改 `SECRET_KEY` 会使当前登录会话全部失效。
 - 首次 OOBE 的配置与验证细节见 [deploy-new-server.md](docs/deploy-new-server.md)。
 

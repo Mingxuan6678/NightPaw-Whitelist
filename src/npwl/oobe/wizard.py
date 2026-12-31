@@ -1,16 +1,16 @@
 """NPWL 首次安装向导（OOBE）。
 
 只在项目没有 ``.env`` 时挂载。启动后先用控制台里打印的一次性 OOBE Token 解锁，
-先确认开源许可，再输入 OOBE Token，然后按「品牌 → 站点与管理员 → 邮箱 → 登录 → 确认」
-五步收集配置，最后写入项目根目录的 ``.env``。
+先确认开源许可，再输入 OOBE Token，然后按「品牌 → 站点与管理员 → 邮箱 → 登录验证
+→ MC 服务器接入 → 确认」六步收集配置，最后写入项目根目录的 ``.env``。
 
 几个重要的实现约定：
 
 * 敏感的安装数据只放在进程内存里，浏览器 Cookie 里只有一个随机会话号。
   管理员密码、SMTP 授权码、OAuth 密钥不会进入客户端的 session Cookie。
 * 向导不覆盖已存在的 ``.env``；写文件使用排他创建 + 0600 权限（POSIX）。
-* 写入后不会在请求里 ``execv`` 强杀当前进程，而是明确提示重启。那样做会让响应
-  来不及发回浏览器，且在 gunicorn / Supervisor 下结果不可靠。
+* 由 start.ps1 / start.sh 托管时，写入成功后让外层循环延迟重启（退出码 75）；
+  其它启动方式不会强杀进程，而是明确提示手动重启。
 * 公网站点必须配置 Turnstile；只有 ``localhost`` / 回环地址的本地试用才允许跳过。
 """
 
@@ -27,6 +27,8 @@ from datetime import datetime
 from urllib.parse import urlsplit
 
 from flask import Blueprint, redirect, render_template, request, session, url_for
+
+from npwl.restart import schedule_supervised_restart
 
 
 # 由 __init__.py 注入
@@ -1123,6 +1125,7 @@ def step_review(state):
             except OSError:
                 error = '写入配置失败。请检查项目目录是否可写、磁盘是否已满，然后再试。'
             else:
+                auto_restart = schedule_supervised_restart()
                 state['completed'] = True
                 state['result'] = {
                     'env_path': os.path.join(BASE_DIR, ENV_FILENAME),
@@ -1134,6 +1137,7 @@ def step_review(state):
                     'ms_enabled': bool(d.get('ms_enabled')),
                     'whitelist_mode': d.get('whitelist_mode', 'plugin'),
                     'plugin_token': d.get('plugin_api_key') if d.get('whitelist_mode', 'plugin') == 'plugin' else '',
+                    'auto_restart': auto_restart,
                 }
                 # 密码、授权码不再留在进程内存里；完成页只需要公开的结果摘要。
                 state['data'] = {}

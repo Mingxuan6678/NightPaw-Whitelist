@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from dotenv import dotenv_values
 from flask import Flask
@@ -300,6 +301,26 @@ class OobeTests(unittest.TestCase):
         self.assertIn('接入方式：MCSManager 下发', html)
         self.assertNotIn('PLUGIN TOKEN', html)
         self.assertNotIn('mcsmanager-key-example', html)
+
+    def test_oobe_auto_restarts_when_supervised(self):
+        self.unlock()
+        self.assertEqual(self.fill_site().status_code, 302)
+        self.skip_mail()
+        self.assertEqual(self.fill_public_access().status_code, 302)
+        self.assertEqual(self.fill_connect('plugin').status_code, 302)
+
+        with mock.patch.object(wizard, 'schedule_supervised_restart', return_value=True) as scheduled:
+            done = self.client.post('/oobe/step/6', data={})
+            self.assertEqual(done.status_code, 302)
+            self.assertIn('/oobe/complete', done.headers['Location'])
+            scheduled.assert_called_once_with()
+
+        self.assertTrue(self.state()['result']['auto_restart'])
+        html = self.client.get('/oobe/complete').get_data(as_text=True)
+        self.assertIn('自动重启已触发', html)
+        self.assertIn('PLUGIN TOKEN', html)
+        self.assertIn('本页不会自动刷新', html)
+        self.assertNotIn('回到运行服务的终端', html)
 
     def test_full_public_flow_writes_exclusive_private_env(self):
         self.unlock()

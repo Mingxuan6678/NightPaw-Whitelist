@@ -4,7 +4,11 @@
 <header class="panel-head">
     <p class="eyebrow">完成 · READY</p>
     <h1 class="panel-title">配置已写入。</h1>
+    {% if result.auto_restart %}
+    <p class="panel-lead">文件已经锁好权限。检测到由 start 脚本托管，服务将在约 2 秒后<strong>自动重启</strong>。</p>
+    {% else %}
     <p class="panel-lead">文件已经锁好权限。现在只差最后一步：<strong>让服务重新读取配置。</strong></p>
+    {% endif %}
 </header>
 
 {% if result.whitelist_mode == 'plugin' and result.plugin_token %}
@@ -26,6 +30,12 @@
     {% if result.frontend_path %}<code>{{ result.frontend_path }}</code>{% endif %}
 </div>
 
+{% if result.auto_restart %}
+<div class="notice notice-strong oobe-auto-restart" role="status">
+    <strong>自动重启已触发。</strong>
+    请稍等几秒再点击下方登录页；本页不会自动刷新，PLUGIN TOKEN 可以先复制好。
+</div>
+{% else %}
 <ol class="restart-steps">
     <li>
         <span class="restart-num">1</span>
@@ -40,6 +50,7 @@
         <span><strong>打开登录页</strong><small>用 <code>{{ result.admin_username }}</code> 登录，后台入口是 <code>/admin</code>。</small></span>
     </li>
 </ol>
+{% endif %}
 
 {% if result.turnstile_disabled %}
 <div class="notice notice-strong">
@@ -55,8 +66,8 @@
 {% endif %}
 
 <div class="form-actions">
-    <a class="btn btn-primary" href="{{ result.site_url }}/login">重启后打开登录页 <span aria-hidden="true">→</span></a>
+    <a class="btn btn-primary" href="{{ result.site_url }}/login">{% if result.auto_restart %}打开登录页{% else %}重启后打开登录页{% endif %} <span aria-hidden="true">→</span></a>
     <a class="btn btn-quiet" href="{{ url_for('oobe.start') }}">回到首页</a>
 </div>
-<p class="fine-print">本页不会自动刷新；服务重启后，向导只在缺少 <code>.env</code> 时出现，之后打开站点就是正式登录页。</p>
+<p class="fine-print">{% if result.auto_restart %}服务重启完成后本页不会自动刷新；直接点击登录页即可，若暂时打不开请等几秒再试。{% else %}本页不会自动刷新；服务重启后，向导只在缺少 <code>.env</code> 时出现，之后打开站点就是正式登录页。{% endif %}</p>
 {% endblock %}

@@ -95,6 +95,7 @@ from npwl.env_editor import (
     read_env_file,
     write_env_file,
 )
+from npwl.restart import schedule_supervised_restart as _schedule_supervised_restart
 from npwl.sqlite_support import (
     configure_sqlite,
     sqlite_engine_options,
@@ -261,29 +262,6 @@ def client_ip():
         return request.remote_addr or 'unknown'
     except RuntimeError:
         return '-'
-
-def _schedule_supervised_restart(delay=2.0):
-    """保存 .env 后由 start.ps1 / start.sh 的托管循环重启进程。
-
-    只有检测到 NPWL_SUPERVISED=1 时才退出；退出码 75 是约定的“请重启我”。
-    延迟两秒让当前响应走完，避免请求方看到连接被重置。
-    """
-    if os.environ.get('NPWL_SUPERVISED') != '1':
-        return False
-    import threading
-
-    def _leave_for_supervisor():
-        try:
-            sys.stdout.flush()
-            sys.stderr.flush()
-        except Exception:
-            pass
-        os._exit(75)
-
-    timer = threading.Timer(delay, _leave_for_supervisor)
-    timer.daemon = True
-    timer.start()
-    return True
 
 # 每种事件配几句吐槽，随机挑一句追加在日志末尾。
 # 注意：前面的 "AUDIT 事件名 | key=value ..." 是稳定格式，用来 grep；

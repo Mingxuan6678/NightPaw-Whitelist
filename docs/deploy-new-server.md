@@ -101,10 +101,11 @@ python3 -m venv .venv
 
 > **可选：使用 OOBE 首次安装向导。** 如果 `/www/wwwroot/whitelist-app` 根目录还没有 `.env`，
 > 可以先不复制模板、直接启动应用：浏览器打开首页或 `/oobe` 会先进入必读的开源许可，勾选确认后才能输入控制台打印的 `OOBE-Token`。
-> 之后按「站点与管理员 → 发件邮箱 → 登录验证 → 确认」等步骤完成配置：完整流程是
-> 站点品牌（名称/英文名/标语/Logo/语言）→ 站点与管理员 → 发件邮箱 → 登录验证 → 确认。向导生成 `.env`（含随机密钥、
-> `ENABLE_ADMIN=True`、`WHITELIST_MODE=plugin` 和自定义的 `ADMIN_USERNAME`），**不会覆盖已有 `.env`、
-> 不会自动重启**；生成后回到终端/面板重启服务。OOBE Token 是安装口令，不要把未初始化的端口直接暴露公网，
+> 完整流程是「站点品牌（名称/英文名/标语/Logo/语言）→ 站点与管理员 → 发件邮箱 → 登录验证 → MC 服务器接入 → 确认」。
+> MC 服务器接入可选择 **NPWLWhitelist 插件**（完成页会显示一次 `PLUGIN TOKEN`）或 **MCSManager 下发**（填写
+> API 地址、实例 UUID、Daemon ID、API Key）。向导生成 `.env`（含随机密钥、`ENABLE_ADMIN=True` 和自定义的
+> `ADMIN_USERNAME`），**不会覆盖已有 `.env`**。用 `start.ps1` / `start.sh` 启动时，完成写入后会自动重启服务；
+> 其它启动方式请回到终端/面板手动重启。OOBE Token 是安装口令，不要把未初始化的端口直接暴露公网，
 > 建议用 SSH 隧道或先通过防火墙限制来源。向导在公网站点会强制要求真实 Turnstile 密钥，只有 localhost 才能跳过。
 
 改完自检：
