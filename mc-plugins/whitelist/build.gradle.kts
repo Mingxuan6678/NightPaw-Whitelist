@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "cn.nightpaw.npwl"
-version = "1.0.0"
+version = "0.0.2-beta"
 
 repositories {
     mavenCentral()

@@ -105,7 +105,7 @@ cd mc-plugins/whitelist
 ./gradlew build
 ```
 
-产物为 `build/libs/NPWLWhitelist-1.0.0.jar`。把它放进服务器 `plugins/`，启动一次后编辑 `plugins/NPWLWhitelist/config.yml` 的 `site.url` 和 `site.api-key`。命令权限为 `npwlwhitelist.admin`。
+产物为 `build/libs/NPWLWhitelist-0.0.2-beta.jar`。把它放进服务器 `plugins/`，启动一次后编辑 `plugins/NPWLWhitelist/config.yml` 的 `site.url` 和 `site.api-key`。命令权限为 `npwlwhitelist.admin`。
 
 旧版 `FallenLeavesWhitelist` 升级会自动复制配置和本地名单；旧 jar 请先移除。详细步骤、`/fl` 命令和协议见 [docs/plugin.md](docs/plugin.md)。
 
