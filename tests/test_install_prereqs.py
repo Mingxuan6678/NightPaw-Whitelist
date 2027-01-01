@@ -35,6 +35,18 @@ class InstallPrereqTests(unittest.TestCase):
         required = match.group(1).split()
         self._assert_requirements_work_on_fresh_clone(required)
 
+    def test_windows_install_finds_python_registered_outside_path(self):
+        # 官方 Python 安装器会按版本登记为 per-user bundle：同一版本已在别处安装时，
+        # 再次指定 TargetDir 静默运行只会返回 0 而不复制文件。因此下载安装器前
+        # 必须先通过 py 启动器和注册表查找已有解释器，不能只扫描 PATH。
+        raw = (ROOT / 'install.ps1').read_bytes()
+        self.assertTrue(raw.startswith(b'\xef\xbb\xbf'), 'install.ps1 需要 UTF-8 BOM 供 Windows PowerShell 5.1 读取')
+        text = raw.decode('utf-8-sig')
+        self.assertIn('$basePython = Find-SystemPython', text)
+        self.assertIn('& $launcher.Source -0p', text)
+        self.assertIn(r'HKCU:\Software\Python\PythonCore', text)
+        self.assertIn('WixBundleInstalled = 1', text)
+
 
 if __name__ == '__main__':
     unittest.main()

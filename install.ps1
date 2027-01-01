@@ -78,6 +78,64 @@ function Test-PythonHasVenv([string]$Exe) {
     } catch { return $false }
 }
 
+function Find-SystemPython {
+    # 不能只看 PATH：官方 Python 安装器可能把解释器登记在 py 启动器 / 注册表里，
+    # 而 PATH 上只有 Microsoft Store 的占位别名。
+    $candidates = New-Object System.Collections.ArrayList
+
+    foreach ($name in @('python', 'python3')) {
+        $cmd = Get-Command $name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($cmd -and $cmd.Source) { [void]$candidates.Add($cmd.Source) }
+    }
+
+    $launcher = Get-Command py -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($launcher -and $launcher.Source) {
+        try {
+            $lines = & $launcher.Source -0p 2>$null
+            foreach ($line in @($lines)) {
+                $text = [string]$line
+                if ($text -match '([A-Za-z]:\\.*?python\.exe)\s*$') {
+                    [void]$candidates.Add($Matches[1])
+                }
+            }
+        } catch { }
+    }
+
+    $registryRoots = @(
+        'HKCU:\Software\Python\PythonCore',
+        'HKLM:\Software\Python\PythonCore',
+        'HKLM:\Software\WOW6432Node\Python\PythonCore'
+    )
+    foreach ($root in $registryRoots) {
+        if (-not (Test-Path -LiteralPath $root)) { continue }
+        try {
+            $versions = Get-ChildItem -LiteralPath $root -ErrorAction Stop | Sort-Object PSChildName -Descending
+            foreach ($version in $versions) {
+                $installPath = Join-Path $version.PSPath 'InstallPath'
+                $entry = Get-ItemProperty -LiteralPath $installPath -ErrorAction SilentlyContinue
+                if (-not $entry) { continue }
+                if ($entry.ExecutablePath) {
+                    [void]$candidates.Add([string]$entry.ExecutablePath)
+                } elseif ($entry.'(default)') {
+                    [void]$candidates.Add((Join-Path ([string]$entry.'(default)') 'python.exe'))
+                }
+            }
+        } catch { }
+    }
+
+    $seen = @{}
+    foreach ($candidate in $candidates) {
+        if (-not $candidate) { continue }
+        $key = $candidate.ToLowerInvariant()
+        if ($seen.ContainsKey($key)) { continue }
+        $seen[$key] = $true
+        if ((Test-PythonUsable $candidate) -and (Test-PythonHasVenv $candidate)) {
+            return $candidate
+        }
+    }
+    return $null
+}
+
 function Download-File([string]$Url, [string]$Destination) {
     $tmp = "$Destination.part"
     if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue }
@@ -171,6 +229,10 @@ function Install-LocalPython {
         Fail "Python 安装程序返回错误码 $($proc.ExitCode)。安装日志：$logFile"
     }
     if (-not (Test-PythonUsable $localPy)) {
+        if ((Test-Path -LiteralPath $logFile) -and
+            ([IO.File]::ReadAllText($logFile) -match 'WixBundleInstalled = 1')) {
+            Fail "本机已经安装过 Python $PythonVersion，官方安装程序不会在另一个目录重复安装同一版本，因此本次没有写入 $pythonDir。请先在终端运行 py -0p 查看已有解释器，或卸载原有 Python $PythonVersion 后重试。安装日志：$logFile"
+        }
         Fail "Python 安装未完成：没有找到可用的 $localPy。安装日志：$logFile"
     }
     if (-not $KeepDownloads) { Remove-Item -LiteralPath $installer -Force -ErrorAction SilentlyContinue }
@@ -210,15 +272,7 @@ try {
     }
 
     if (-not $venvReady) {
-        $basePython = $null
-
-        foreach ($name in @('python', 'python3')) {
-            $cmd = Get-Command $name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-            if ($cmd -and (Test-PythonUsable $cmd.Source) -and (Test-PythonHasVenv $cmd.Source)) {
-                $basePython = $cmd.Source
-                break
-            }
-        }
+        $basePython = Find-SystemPython
 
         if ($basePython) {
             Write-Step "使用系统 Python 创建虚拟环境"
