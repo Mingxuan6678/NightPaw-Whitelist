@@ -1,0 +1,95 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.152'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = 'NPWLWhitelistNeoForge'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+// 复用 Bukkit 插件的纯 Java 协议客户端和白名单缓存，两个版本共享同一份实现。
+sourceSets.main.java {
+    srcDir project.file('../../mc-plugins/whitelist/src/main/java')
+    include 'cn/nightpaw/npwl/whitelist/SiteClient.java'
+    include 'cn/nightpaw/npwl/whitelist/WhitelistCache.java'
+    include 'cn/nightpaw/npwl/neoforge/**/*.java'
+}
+
+repositories {
+    // ModDevGradle 默认添加的官方仓库在部分国内网络不可达；显式改走官方 CDN。
+    all { repo ->
+        if (repo instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
+            def url = repo.url.toString()
+            if (url.startsWith('https://maven.neoforged.net/mojang-meta')) {
+                repo.url = uri('https://neoforged.forgecdn.net/mojang-meta/')
+            } else if (url.startsWith('https://maven.neoforged.net/releases')) {
+                repo.url = uri('https://neoforged.forgecdn.net/releases/')
+            }
+        }
+    }
+    mavenCentral()
+}
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        server {
+            server()
+            gameDirectory = project.file('run')
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        npwlwhitelist {
+            sourceSet(sourceSets.main)
+        }
+    }
+
+    unitTest {
+        enable()
+        testedMod = mods.npwlwhitelist
+    }
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.named('jar') {
+    manifest {
+        attributes(
+            'Implementation-Title': 'NPWLWhitelistNeoForge',
+            'Implementation-Version': project.version,
+        )
+    }
+}
+
+// 把构建产物同步到 dist/，方便直接取用；dist/ 和 build/ 一样不入库。
+tasks.register('stageModJar', Copy) {
+    dependsOn tasks.named('jar')
+    from tasks.named('jar').flatMap { it.archiveFile }
+    into layout.projectDirectory.dir('dist')
+}
+
+tasks.named('build') {
+    finalizedBy tasks.named('stageModJar')
+}

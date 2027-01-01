@@ -6,4 +6,4 @@
 |---|---|---|
 | [whitelist/](whitelist/) | NPWL 白名单校验插件：玩家登录时向账号站拉名单并拦截未绑定玩家 | Paper / Spigot / Purpur 1.21.x（Java 21） |
 
-完整安装、配置、`/fl` 运维命令和故障排查见 [docs/plugin.md](../docs/plugin.md)。
+Bukkit 插件的完整安装、配置、`/fl` 运维命令和故障排查见 [docs/plugin.md](../docs/plugin.md)。NeoForge 1.21.1 版本在 [mc-mods/neoforge/](../mc-mods/neoforge/)，见 [docs/neoforge.md](../docs/neoforge.md)。

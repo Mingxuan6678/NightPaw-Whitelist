@@ -9,6 +9,7 @@
 | [README](../README.md) | 项目介绍、Windows / Linux 一键安装、启动和基本配置 |
 | [deploy-new-server.md](deploy-new-server.md) | 在全新 Linux 服务器（宝塔面板）上完整部署：域名、HTTPS、Nginx 反代、数据库备份和上线检查 |
 | [plugin.md](plugin.md) | 给 MC 服务器装白名单插件：安装、`config.yml`、`/fl` 命令和排错 |
+| [neoforge.md](neoforge.md) | 给 NeoForge 1.21.1 服务器安装白名单 Mod：安装、TOML 配置、`/fl` 命令和构建 |
 | [oauth.md](oauth.md) | 把 NPWL 当成 OAuth 2.0 登录中心，第三方论坛 / 机器人的接入步骤 |
 
 首次启动只需要 `install.ps1` / `install.sh` 和 `start.ps1` / `start.sh`；没有 `.env` 时浏览器会进入 OOBE 向导。
@@ -37,5 +38,6 @@
 | [SECURITY.md](../SECURITY.md) | 安全漏洞私下报告方式 |
 | [examples/README.md](../examples/README.md) | 可运行的 OAuth 迷你论坛示例及其配置方法 |
 | [mc-plugins/README.md](../mc-plugins/README.md) | 配套 MC 插件目录与构建入口 |
+| [mc-mods/neoforge/README.md](../mc-mods/neoforge/README.md) | NeoForge Mod 目录、构建入口与实现说明 |
 
-项目使用 Python 3.10+、Flask 和 SQLite；`src/npwl/` 是应用包，`mc-plugins/whitelist/` 是 Java 21 Gradle 插件。
+项目使用 Python 3.10+、Flask 和 SQLite；`src/npwl/` 是应用包，`mc-plugins/whitelist/` 是 Java 21 Gradle 插件，`mc-mods/neoforge/` 是 Minecraft 1.21.1 NeoForge Mod。

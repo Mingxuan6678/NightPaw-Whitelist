@@ -20,6 +20,7 @@ NPWL 是一套可自托管的 Minecraft 服务器白名单与账号系统：玩�
 - **MCSManager 模式**：兼容已有部署，由网站调用 MCSManager 接口下发 `whitelist add/remove`
 - 配套 Java 21 插件支持 Paper / Spigot / Purpur 1.21.x，提供 `/fl` 状态、同步、名单查看、手动放行 / 封禁和重载命令
 - 旧版 `FallenLeavesWhitelist` 的配置与本地名单可自动迁移
+- **NeoForge 版**：提供 Minecraft 1.21.1 / NeoForge 21.1.269 的独立 Mod，在玩家认证完成、进入世界前拦截未绑定玩家；支持 TOML 配置、`/fl` 命令、心跳和 `/fl reload` 热重载，服务端安装即可
 
 ### 管理后台
 

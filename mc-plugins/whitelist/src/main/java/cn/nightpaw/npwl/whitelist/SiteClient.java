@@ -214,11 +214,11 @@ public final class SiteClient {
             case 400:
                 return "网站说请求参数不对（HTTP 400）";
             case 401:
-                return "API Key 不对（HTTP 401）——检查网站 .env 里的 PLUGIN_API_KEY 和 config.yml 里的 api-key 是否一致";
+                return "API Key 不对（HTTP 401）——检查网站 .env 里的 PLUGIN_API_KEY 和插件/Mod 配置里的 api-key 是否一致";
             case 403:
                 return "网站拒绝了请求（HTTP 403）";
             case 404:
-                return "接口不存在（HTTP 404）——网站版本太旧，或者 site.url 填错了";
+                return "接口不存在（HTTP 404）——网站版本太旧，或者插件/Mod 配置里的 site.url 填错了";
             case 429:
                 return "请求太频繁被网站限流了（HTTP 429）";
             case 500:

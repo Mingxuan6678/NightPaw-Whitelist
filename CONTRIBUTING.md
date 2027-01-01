@@ -12,7 +12,7 @@ copy .env.example .env
 # 按 .env.example 填写本机配置；仅本机调试可设 TURNSTILE_DISABLED=true
 ```
 
-- Python 3.10+；MC 插件需要 JDK 21。
+- Python 3.10+；Bukkit 插件和 NeoForge Mod 需要 JDK 21。
 - 首次运行可用 OOBE：没有 `.env` 时启动，终端会打印一次性的 `OOBE-Token`。
 - 不要提交 `.env`、`instance/`、`logs/`、`release/`、`*.db`、真实邮箱/密钥或用户数据。
 - 前端配置模板是 `frontend.example.json`（入库）；运行时 `frontend.json` 由 OOBE 据此创建且不入库。改 UI 文案改 `locales/`（并可按新增 key 补语言文件）。
@@ -23,6 +23,7 @@ copy .env.example .env
 - 根目录 `app.py` 只是兼容启动器，`wsgi.py` 是生产 WSGI 入口。
 - OOBE 是 `npwl.oobe` 子包，不反向依赖 `npwl.app`；其他拆分模块也不反向导入 `app.py`。
 - 插件在 `mc-plugins/whitelist/`，运行时 ID 是 `NPWLWhitelist`。
+- NeoForge Mod 在 `mc-mods/neoforge/`，运行时 ID 是 `npwlwhitelist`，面向 Minecraft 1.21.1；它直接复用 Bukkit 插件里的 `SiteClient` 与 `WhitelistCache`，改协议或名单规则时两个版本会一起生效。
 
 ## 提交前自查
 
@@ -43,6 +44,16 @@ cd mc-plugins\whitelist
 ```
 
 插件目前没有 JUnit 自动化测试；涉及插件协议/登录校验的改动请在 PR 里写明手工验证（Paper/Spigot 版本、命令、结果）。
+
+改到 NeoForge Mod 时另外运行：
+
+```powershell
+cd mc-mods\neoforge
+.\gradlew.bat build
+.\gradlew.bat test
+```
+
+NeoForge 的单元测试覆盖 `&` 颜色文本转换和共享白名单缓存；登录拦截、`/fl` 命令、TOML 热重载、同步和心跳需要专用服务端配合真实登录探针验证，PR 中请写明 NeoForge / Minecraft 版本与结果。
 
 ## 提交约定
 

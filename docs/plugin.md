@@ -16,7 +16,7 @@
 | Paper 1.21.x | ✅ | 实测 1.21.11 / 1.21.1 |
 | Spigot 1.21.x | ✅ | 插件只用 Bukkit API；已用 `spigot-api` 1.21.1 / 1.21.2 编译验证 |
 | Purpur / CraftBukkit 等 Bukkit 系 | ✅ | 同上 |
-| Fabric / Forge | ❌ | 那是另一套插件体系，这个 jar 装不上去 |
+| Fabric / Forge / NeoForge | ❌ | 这个 jar 是 Bukkit 插件，装不上去；NeoForge 1.21.1 请用独立的 [NeoForge Mod](neoforge.md) |
 
 运行要求：**Java 21**（MC 1.21.x 本身就要求），和一个 1.21.x 的 Bukkit 系服务端。
 

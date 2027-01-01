@@ -34,6 +34,7 @@
 - 每位玩家最多绑定 2 个 Minecraft ID
 - **插件模式（推荐）**：MC 服务器主动拉取名单，网站无需开放额外端口
 - **MCSManager 模式**：兼容已有部署，由网站下发 `whitelist add/remove`
+- **NeoForge 版**：Minecraft 1.21.1 的 NeoForge Mod，提供同样的名单同步、登录拦截与 `/fl` 管理命令
 - 可选 Microsoft 账号登录
 - 内置 OAuth 2.0 授权服务器（Authorization Code + PKCE），可给论坛等第三方应用接入
 - 管理后台 `/admin`：用户管理、验证码、OAuth 应用、令牌、插件心跳；可在线编辑 `.env` 和 `frontend.json`
@@ -96,9 +97,9 @@ bash start.sh --port 9180 --threads 8
 
 管理员登录后访问 `/admin`。侧栏包含总览、账号管理、OAuth 应用管理、插件心跳、验证码管理、令牌管理、FRONTEND 设置和 .ENV 设置；支持折叠和手机端抽屉。
 
-## 🔌 MC 插件
+## 🔌 MC 服务端接入
 
-插件源码在 [mc-plugins/whitelist/](mc-plugins/whitelist/)，需要 JDK 21：
+**Bukkit 系服务器（Paper / Spigot / Purpur 1.21.x）**：插件源码在 [mc-plugins/whitelist/](mc-plugins/whitelist/)，需要 JDK 21：
 
 ```bash
 cd mc-plugins/whitelist
@@ -109,12 +110,22 @@ cd mc-plugins/whitelist
 
 旧版 `FallenLeavesWhitelist` 升级会自动复制配置和本地名单；旧 jar 请先移除。详细步骤、`/fl` 命令和协议见 [docs/plugin.md](docs/plugin.md)。
 
+**NeoForge 服务器（Minecraft 1.21.1）**：Mod 源码在 [mc-mods/neoforge/](mc-mods/neoforge/)，需要 JDK 21：
+
+```bash
+cd mc-mods/neoforge
+./gradlew build
+```
+
+产物为 `dist/NPWLWhitelistNeoForge-0.0.2-beta.jar`，放进服务端 `mods/`；客户端不需要安装。首次启动后编辑 `config/npwlwhitelist-common.toml` 的 `site.url` 和 `site.api-key`，再执行 `/fl reload`。安装、配置和与 Bukkit 版的差异见 [docs/neoforge.md](docs/neoforge.md)。
+
 ## 📚 文档
 
 | 文档 | 内容 |
 | --- | --- |
 | [docs/deploy-new-server.md](docs/deploy-new-server.md) | 全新 Linux 服务器部署、Nginx / HTTPS、备份 |
 | [docs/plugin.md](docs/plugin.md) | MC 插件安装、配置、`/fl` 命令和接口 |
+| [docs/neoforge.md](docs/neoforge.md) | NeoForge 1.21.1 Mod 安装、TOML 配置、`/fl` 命令和构建 |
 | [docs/oauth.md](docs/oauth.md) | OAuth 2.0 接入说明 |
 | [docs/README.md](docs/README.md) | 全部文档索引 |
 | [CHANGELOG.md](CHANGELOG.md) | 版本更新记录 |

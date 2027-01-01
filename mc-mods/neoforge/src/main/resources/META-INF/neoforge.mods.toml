@@ -1,0 +1,31 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="Apache-2.0"
+issueTrackerURL="https://gitee.com/lethric/npwl/issues"
+
+[[mods]]
+modId="npwlwhitelist"
+version="0.0.2-beta"
+displayName="NPWL Whitelist NeoForge"
+authors="NPWL Contributors"
+displayURL="https://gitee.com/lethric/npwl"
+description='''
+NPWL 白名单的 NeoForge 版本：从账号站同步白名单，玩家进服时校验是否已绑定 MC ID，并支持临时放行、封禁、重载和插件心跳。仅需安装在服务端。
+'''
+
+[[mixins]]
+config="npwlwhitelist.mixins.json"
+
+[[dependencies.npwlwhitelist]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.269,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.npwlwhitelist]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"
