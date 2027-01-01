@@ -170,7 +170,8 @@ printf '\nNPWL Linux 安装程序\n'
 printf '项目目录：%s\n' "$ROOT"
 printf '所有下载均使用国内镜像（清华 TUNA / 阿里云）。\n'
 
-for required in requirements.txt pyproject.toml frontend.json src/npwl/app.py; do
+# frontend.json 由 OOBE 首次运行时根据模板生成，全新 clone 中只有模板文件。
+for required in requirements.txt pyproject.toml frontend.example.json src/npwl/app.py; do
     [ -f "$ROOT/$required" ] || fail "没有找到 $required。请在完整项目根目录运行本脚本。"
 done
 [ -w "$ROOT" ] || fail "当前用户对项目目录没有写权限：$ROOT"

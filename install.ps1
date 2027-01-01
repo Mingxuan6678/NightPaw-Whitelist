@@ -191,7 +191,8 @@ try {
     Write-Host "项目目录：$Root"
     Write-Host '所有下载均使用国内镜像（阿里云 / 清华 TUNA）。'
 
-    foreach ($required in @('requirements.txt', 'pyproject.toml', 'frontend.json', 'src\npwl\app.py')) {
+    # frontend.json 是 OOBE 首次运行时根据模板生成的，全新 clone 中只有模板文件。
+    foreach ($required in @('requirements.txt', 'pyproject.toml', 'frontend.example.json', 'src\npwl\app.py')) {
         if (-not (Test-Path -LiteralPath (Join-Path $Root $required))) {
             Fail "没有找到 $required。请在完整项目根目录运行本脚本。"
         }
