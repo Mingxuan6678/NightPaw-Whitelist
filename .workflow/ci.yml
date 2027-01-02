@@ -1,0 +1,39 @@
+# Gitee Go 流水线：Python 单元测试、冒烟测试、安全体检。
+#
+# Gitee Go 的共享云端构建机目前只提供到 JDK 17，而 Bukkit 插件和 NeoForge Mod
+# 都要求 JDK 21；这两个 Java 工程由 .github/workflows/ci.yml 在 JDK 21 上构建和测试。
+# 两个平台执行的是同一个 tools/run_tests.py 入口，本地也可以直接运行。
+version: '1.0'
+
+name: npwl-ci
+displayName: NPWL CI
+
+triggers:
+  push:
+    branches:
+      precise:
+        - master
+        - develop
+  pr:
+    branches:
+      precise:
+        - master
+        - develop
+
+stages:
+  - stage:
+      name: python-tests
+      displayName: Python 测试与安全体检
+      strategy: naturally
+      trigger: auto
+      steps:
+        - step: build@python
+          name: python-tests
+          displayName: 安装依赖并运行 Python 全套测试
+          pythonVersion: '3.12'
+          commands:
+            - set -e
+            - python --version
+            - python -m pip install --disable-pip-version-check --upgrade pip -i https://pypi.tuna.tsinghua.edu.cn/simple
+            - python -m pip install --disable-pip-version-check -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple --timeout 60 --retries 3
+            - python tools/run_tests.py --suite python

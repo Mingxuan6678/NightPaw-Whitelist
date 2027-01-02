@@ -27,6 +27,23 @@ copy .env.example .env
 
 ## 提交前自查
 
+统一入口是 `tools/run_tests.py`（Windows / Linux 通用，Python 调度器只用标准库）：
+
+```powershell
+# 全部：Python 套件 + Bukkit 插件 + NeoForge Mod
+.\.venv\Scripts\python.exe tools\run_tests.py
+
+# 只跑 Python：全部 tests/test_*.py、tests/smoke_test.py、tools/security_scan.py
+.\.venv\Scripts\python.exe tools\run_tests.py --suite python
+
+# 只构建并测试 Java 工程（需要 JDK 21）
+.\.venv\Scripts\python.exe tools\run_tests.py --suite java
+```
+
+脚本会为测试子进程设置固定的管理员账号、`SECRET_KEY` 等测试环境变量，不读取真实运行配置。Linux 下把 `.venv\Scripts\python.exe` 换成你的 Python 解释器即可。
+
+手工逐项运行等价于：
+
 ```powershell
 .\.venv\Scripts\python.exe tests\smoke_test.py
 .\.venv\Scripts\python.exe tests\test_oobe.py
@@ -54,6 +71,13 @@ cd mc-mods\neoforge
 ```
 
 NeoForge 的单元测试覆盖 `&` 颜色文本转换和共享白名单缓存；登录拦截、`/fl` 命令、TOML 热重载、同步和心跳需要专用服务端配合真实登录探针验证，PR 中请写明 NeoForge / Minecraft 版本与结果。
+
+## 持续集成
+
+- **GitHub Actions**：`.github/workflows/ci.yml`。在 Ubuntu / Windows 上用 Python 3.13 跑 `--suite python`；用 Temurin JDK 21 在 Ubuntu / Windows 上构建 Bukkit 插件并执行 NeoForge Mod 的 JUnit 测试。push 到 `master` / `develop`、相关 PR 和手动触发时运行。
+- **Gitee Go**：`.workflow/ci.yml`。在共享云端构建机上用 Python 3.12 安装 `requirements.txt` 并执行 `--suite python`。Gitee Go 共享机目前没有 JDK 21，所以 Java / NeoForge 构建只在 GitHub Actions 执行；如之后有了带 JDK 21 的 Gitee Go 运行环境，可直接追加 `python tools/run_tests.py --suite java`。
+- 新增 `tests/test_*.py` 会被测试脚本自动发现，不需要再往 CI 配置里逐个登记。
+- CI 用全新 checkout（没有 `.env`、`frontend.json`、数据库），这是有意模拟“刚克隆仓库”的真实状态；本地 `.venv`、运行数据不入库。
 
 ## 提交约定
 
