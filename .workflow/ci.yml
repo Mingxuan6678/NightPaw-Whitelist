@@ -37,3 +37,7 @@ stages:
           - python -m pip install --disable-pip-version-check --upgrade pip -i https://pypi.tuna.tsinghua.edu.cn/simple
           - python -m pip install --disable-pip-version-check -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple --timeout 60 --retries 3
           - python tools/run_tests.py --suite python
+
+# 与 GitHub Actions 的 20 分钟限制对齐，避免异常的网络重试长期占用共享构建时长。
+strategy:
+  timeout: 20
