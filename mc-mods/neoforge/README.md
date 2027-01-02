@@ -10,7 +10,7 @@ NPWL 白名单的 NeoForge Mod，面向 **Minecraft 1.21.1 + NeoForge 21.1.269 +
 
 ## 使用
 
-把发行包里的 `NPWLWhitelistNeoForge-0.0.2-beta.jar` 放到服务端 `mods/`，首次启动后编辑 TOML 的 `site.url`、`site.api-key`，再执行 `/fl reload`。完整步骤与配置表见 [docs/neoforge.md](../../docs/neoforge.md)。
+把发行包里的 `NPWLWhitelistNeoForge-0.0.2-beta.1.jar` 放到服务端 `mods/`，首次启动后编辑 TOML 的 `site.url`、`site.api-key`，再执行 `/fl reload`。完整步骤与配置表见 [docs/neoforge.md](../../docs/neoforge.md)。
 
 ## 构建
 
@@ -20,7 +20,7 @@ cd mc-mods\neoforge
 .\gradlew.bat test
 ```
 
-Linux 使用 `./gradlew build` / `./gradlew test`。产物在 `build/libs/` 和 `dist/`，文件名 `NPWLWhitelistNeoForge-0.0.2-beta.jar`。需要 JDK 21；首次构建会下载 NeoForge 和 Minecraft 依赖并生成开发用服务端，耗时视网络而定。
+Linux 使用 `./gradlew build` / `./gradlew test`。产物在 `build/libs/` 和 `dist/`，文件名 `NPWLWhitelistNeoForge-0.0.2-beta.1.jar`。需要 JDK 21；首次构建会下载 NeoForge 和 Minecraft 依赖并生成开发用服务端，耗时视网络而定。
 
 ## 实现
 

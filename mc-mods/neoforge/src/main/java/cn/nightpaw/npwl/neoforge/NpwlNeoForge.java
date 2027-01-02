@@ -37,7 +37,7 @@ import org.slf4j.LoggerFactory;
 public final class NpwlNeoForge {
 
     public static final String MOD_ID = "npwlwhitelist";
-    public static final String VERSION = "0.0.2-beta";
+    public static final String VERSION = "0.0.2-beta.1";
     private static final Logger LOGGER = LoggerFactory.getLogger("NPWLWhitelistNeoForge");
     private static volatile NpwlNeoForge instance;
 

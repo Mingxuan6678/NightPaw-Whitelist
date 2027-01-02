@@ -10,7 +10,7 @@ $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
 .\gradlew.bat clean build
 ```
 
-产物：`build/libs/NPWLWhitelist-0.0.2-beta.jar`。插件运行时 ID 为 `NPWLWhitelist`，Java 包名 `cn.nightpaw.npwl.whitelist`。
+产物：`build/libs/NPWLWhitelist-0.0.2-beta.1.jar`。插件运行时 ID 为 `NPWLWhitelist`，Java 包名 `cn.nightpaw.npwl.whitelist`。
 
 ## 从旧版（FallenLeavesWhitelist）升级
 

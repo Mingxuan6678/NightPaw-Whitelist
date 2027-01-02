@@ -1,5 +1,25 @@
 # 更新日志
 
+## v0.0.2-beta.1 · 2027-01-02
+
+v0.0.2-beta 的维护更新（Hotfix）。建议所有 v0.0.2-beta 用户升级；不涉及数据库迁移。
+
+### 修复
+
+- 安装脚本不再要求运行时才生成的 `frontend.json`：全新 clone 或解压发行包后，Windows 和 Linux 安装脚本改为检查已入库的 `frontend.example.json`
+- Windows 安装器不再只扫描 `PATH`：通过 `py -0p` 和注册表查找已有且可用的 Python，避免同一版本已安装时官方安装器静默跳过、随后误报找不到 `python.exe`
+- 官方安装器仍跳过安装时，错误信息会明确说明同版本已安装的原因和排查方式
+
+### 新增
+
+- **NeoForge 版**：提供 Minecraft 1.21.1 / NeoForge 21.1.269 的独立服务端 Mod，在玩家认证完成、进入世界前拦截未绑定玩家；支持 TOML 配置、`/fl` 命令、心跳和 `/fl reload` 热重载，客户端无需安装
+
+### 升级
+
+- 网站程序：用新发行包覆盖程序文件，保留自己的 `.env`、`frontend.json`、`instance/`、`logs/` 和 `.venv/`
+- Bukkit 插件：用 `NPWLWhitelist-0.0.2-beta.1.jar` 替换旧 jar，原 `config.yml` 与手动名单可继续使用
+- NeoForge：把 `NPWLWhitelistNeoForge-0.0.2-beta.1.jar` 放进服务端 `mods/`，按 [docs/neoforge.md](docs/neoforge.md) 配置 `config/npwlwhitelist-common.toml`
+
 ## v0.0.2-beta · 2026-12-31
 
 NPWL 首个发行版。
@@ -20,7 +40,6 @@ NPWL 是一套可自托管的 Minecraft 服务器白名单与账号系统：玩�
 - **MCSManager 模式**：兼容已有部署，由网站调用 MCSManager 接口下发 `whitelist add/remove`
 - 配套 Java 21 插件支持 Paper / Spigot / Purpur 1.21.x，提供 `/fl` 状态、同步、名单查看、手动放行 / 封禁和重载命令
 - 旧版 `FallenLeavesWhitelist` 的配置与本地名单可自动迁移
-- **NeoForge 版**：提供 Minecraft 1.21.1 / NeoForge 21.1.269 的独立 Mod，在玩家认证完成、进入世界前拦截未绑定玩家；支持 TOML 配置、`/fl` 命令、心跳和 `/fl reload` 热重载，服务端安装即可
 
 ### 管理后台
 

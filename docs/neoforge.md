@@ -9,13 +9,13 @@
 | 服务端 | Minecraft **1.21.1** + NeoForge **21.1.269**（其它版本未测试） |
 | Java | **Java 21** |
 | 安装位置 | 只需要放在服务端，客户端无需安装 Mod |
-| Mod 文件 | `NPWLWhitelistNeoForge-0.0.2-beta.jar`（发行包 `mc-mods/neoforge/dist/` 里，`release/` 也单独提供） |
+| Mod 文件 | `NPWLWhitelistNeoForge-0.0.2-beta.1.jar`（发行包 `mc-mods/neoforge/dist/` 里，`release/` 也单独提供） |
 
 > 这是 Mod，不是 Bukkit 插件：不要放进 `plugins/`，也不要和 Paper / Spigot 的白名单插件版同时使用。
 
 ## 一、安装
 
-1. 停止服务器，把 `NPWLWhitelistNeoForge-0.0.2-beta.jar` 放进服务端的 `mods/` 目录。
+1. 停止服务器，把 `NPWLWhitelistNeoForge-0.0.2-beta.1.jar` 放进服务端的 `mods/` 目录。
 2. 启动一次服务器后停止。Mod 会生成配置文件：
 
    ```text
@@ -94,7 +94,7 @@ cd mc-mods\neoforge
 
 Linux 使用 `./gradlew build` / `./gradlew test`。构建成功后会生成：
 
-- `build/libs/NPWLWhitelistNeoForge-0.0.2-beta.jar`
-- `dist/NPWLWhitelistNeoForge-0.0.2-beta.jar`（方便直接取用）
+- `build/libs/NPWLWhitelistNeoForge-0.0.2-beta.1.jar`
+- `dist/NPWLWhitelistNeoForge-0.0.2-beta.1.jar`（方便直接取用）
 
 构建脚本已经把 NeoForge 官方 CDN（`neoforged.forgecdn.net`）配置成 Maven 仓库，适合国内网络。服务端运行测试使用 `.\gradlew.bat runServer`。

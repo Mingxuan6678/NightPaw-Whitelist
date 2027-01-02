@@ -58,7 +58,7 @@ $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
 .\gradlew.bat jar
 ```
 
-产物：`mc-plugins\whitelist\build\libs\NPWLWhitelist-0.0.2-beta.jar`
+产物：`mc-plugins\whitelist\build\libs\NPWLWhitelist-0.0.2-beta.1.jar`
 
 > 用 IntelliJ IDEA 的话：打开 `mc-plugins\whitelist` 这个目录当项目，右侧 Gradle 面板 →
 > Tasks → build → `jar`，效果一样。
@@ -107,7 +107,7 @@ curl -H "Authorization: Bearer 你的Key" https://account.example.com/api/plugin
 
 ## 四、服务器这边：装插件 + 改配置
 
-1. 把 `NPWLWhitelist-0.0.2-beta.jar` 丢进服务器的 `plugins/` 目录；
+1. 把 `NPWLWhitelist-0.0.2-beta.1.jar` 丢进服务器的 `plugins/` 目录；
 2. 启动一次服务端（插件会自动生成 `plugins/NPWLWhitelist/config.yml`），然后停掉；
 3. 打开那个 `config.yml`，**至少要改两处**：
 

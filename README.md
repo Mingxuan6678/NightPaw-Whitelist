@@ -106,7 +106,7 @@ cd mc-plugins/whitelist
 ./gradlew build
 ```
 
-产物为 `build/libs/NPWLWhitelist-0.0.2-beta.jar`。把它放进服务器 `plugins/`，启动一次后编辑 `plugins/NPWLWhitelist/config.yml` 的 `site.url` 和 `site.api-key`。命令权限为 `npwlwhitelist.admin`。
+产物为 `build/libs/NPWLWhitelist-0.0.2-beta.1.jar`。把它放进服务器 `plugins/`，启动一次后编辑 `plugins/NPWLWhitelist/config.yml` 的 `site.url` 和 `site.api-key`。命令权限为 `npwlwhitelist.admin`。
 
 旧版 `FallenLeavesWhitelist` 升级会自动复制配置和本地名单；旧 jar 请先移除。详细步骤、`/fl` 命令和协议见 [docs/plugin.md](docs/plugin.md)。
 
@@ -117,7 +117,7 @@ cd mc-mods/neoforge
 ./gradlew build
 ```
 
-产物为 `dist/NPWLWhitelistNeoForge-0.0.2-beta.jar`，放进服务端 `mods/`；客户端不需要安装。首次启动后编辑 `config/npwlwhitelist-common.toml` 的 `site.url` 和 `site.api-key`，再执行 `/fl reload`。安装、配置和与 Bukkit 版的差异见 [docs/neoforge.md](docs/neoforge.md)。
+产物为 `dist/NPWLWhitelistNeoForge-0.0.2-beta.1.jar`，放进服务端 `mods/`；客户端不需要安装。首次启动后编辑 `config/npwlwhitelist-common.toml` 的 `site.url` 和 `site.api-key`，再执行 `/fl reload`。安装、配置和与 Bukkit 版的差异见 [docs/neoforge.md](docs/neoforge.md)。
 
 ## 📚 文档
 

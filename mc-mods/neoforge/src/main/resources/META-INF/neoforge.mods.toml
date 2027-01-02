@@ -5,7 +5,7 @@ issueTrackerURL="https://gitee.com/lethric/npwl/issues"
 
 [[mods]]
 modId="npwlwhitelist"
-version="0.0.2-beta"
+version="0.0.2-beta.1"
 displayName="NPWL Whitelist NeoForge"
 authors="NPWL Contributors"
 displayURL="https://gitee.com/lethric/npwl"
