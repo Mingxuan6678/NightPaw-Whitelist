@@ -9,6 +9,7 @@ name: npwl-ci
 displayName: NPWL CI
 
 triggers:
+  trigger: auto
   push:
     branches:
       precise:
@@ -21,19 +22,18 @@ triggers:
         - develop
 
 stages:
-  - stage:
-      name: python-tests
-      displayName: Python 测试与安全体检
-      strategy: naturally
-      trigger: auto
-      steps:
-        - step: build@python
-          name: python-tests
-          displayName: 安装依赖并运行 Python 全套测试
-          pythonVersion: '3.12'
-          commands:
-            - set -e
-            - python --version
-            - python -m pip install --disable-pip-version-check --upgrade pip -i https://pypi.tuna.tsinghua.edu.cn/simple
-            - python -m pip install --disable-pip-version-check -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple --timeout 60 --retries 3
-            - python tools/run_tests.py --suite python
+  - name: python-tests
+    displayName: Python 测试与安全体检
+    strategy: naturally
+    trigger: auto
+    steps:
+      - step: build@python
+        name: python-tests
+        displayName: 安装依赖并运行 Python 全套测试
+        pythonVersion: '3.12'
+        commands:
+          - set -e
+          - python --version
+          - python -m pip install --disable-pip-version-check --upgrade pip -i https://pypi.tuna.tsinghua.edu.cn/simple
+          - python -m pip install --disable-pip-version-check -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple --timeout 60 --retries 3
+          - python tools/run_tests.py --suite python
